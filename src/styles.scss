@@ -1,1 +1,304 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================
+   CarTint Pro — Global Design System
+   ============================================ */
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+/* PrimeFlex */
+@import 'primeflex/primeflex.css';
+
+/* PrimeIcons */
+@import 'primeicons/primeicons.css';
+
+/* ============================================
+   CSS Custom Properties (Design Tokens)
+   ============================================ */
+:root {
+  /* Primary palette */
+  --ct-primary: #6366f1;
+  --ct-primary-light: #818cf8;
+  --ct-primary-dark: #4f46e5;
+  --ct-primary-50: #eef2ff;
+  --ct-primary-100: #e0e7ff;
+  --ct-primary-200: #c7d2fe;
+
+  /* Accent */
+  --ct-accent: #06b6d4;
+  --ct-accent-light: #22d3ee;
+  --ct-accent-dark: #0891b2;
+
+  /* Neutral */
+  --ct-gray-50: #f8fafc;
+  --ct-gray-100: #f1f5f9;
+  --ct-gray-200: #e2e8f0;
+  --ct-gray-300: #cbd5e1;
+  --ct-gray-400: #94a3b8;
+  --ct-gray-500: #64748b;
+  --ct-gray-600: #475569;
+  --ct-gray-700: #334155;
+  --ct-gray-800: #1e293b;
+  --ct-gray-900: #0f172a;
+
+  /* Semantic */
+  --ct-success: #10b981;
+  --ct-warning: #f59e0b;
+  --ct-danger: #ef4444;
+  --ct-info: #3b82f6;
+
+  /* Gradients */
+  --ct-gradient-primary: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+  --ct-gradient-dark: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+  --ct-gradient-hero: linear-gradient(135deg, #0f172a 0%, #1a1a3e 40%, #2d1b69 70%, #1e293b 100%);
+  --ct-gradient-card: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(6, 182, 212, 0.05) 100%);
+
+  /* Glassmorphism */
+  --ct-glass-bg: rgba(255, 255, 255, 0.08);
+  --ct-glass-border: rgba(255, 255, 255, 0.15);
+  --ct-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --ct-glass-blur: blur(20px);
+
+  /* Shadows */
+  --ct-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --ct-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --ct-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --ct-shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.15);
+  --ct-shadow-glow: 0 0 40px rgba(99, 102, 241, 0.3);
+
+  /* Spacing */
+  --ct-section-padding: clamp(3rem, 8vw, 6rem);
+
+  /* Border radius */
+  --ct-radius-sm: 8px;
+  --ct-radius-md: 12px;
+  --ct-radius-lg: 16px;
+  --ct-radius-xl: 24px;
+  --ct-radius-full: 9999px;
+
+  /* Transitions */
+  --ct-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ct-transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ct-transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Typography */
+  --ct-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ============================================
+   Global Base Styles
+   ============================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--ct-font-family);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ct-gray-800);
+  background-color: var(--ct-gray-50);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: color var(--ct-transition-fast);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ============================================
+   PrimeNG Theme Overrides
+   ============================================ */
+.p-button {
+  font-family: var(--ct-font-family) !important;
+  font-weight: 600 !important;
+  border-radius: var(--ct-radius-sm) !important;
+  transition: all var(--ct-transition-base) !important;
+}
+
+.p-card {
+  border-radius: var(--ct-radius-md) !important;
+  box-shadow: var(--ct-shadow-sm) !important;
+  transition: all var(--ct-transition-base) !important;
+  border: 1px solid var(--ct-gray-200) !important;
+
+  &:hover {
+    box-shadow: var(--ct-shadow-md) !important;
+    transform: translateY(-2px);
+  }
+}
+
+.p-datatable {
+  .p-datatable-header {
+    background: transparent !important;
+    border: none !important;
+    padding: 1rem 0 !important;
+  }
+
+  .p-datatable-thead > tr > th {
+    font-weight: 600 !important;
+    font-size: 0.8125rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--ct-gray-500) !important;
+    background: var(--ct-gray-50) !important;
+    border-bottom: 2px solid var(--ct-gray-200) !important;
+  }
+
+  .p-datatable-tbody > tr {
+    transition: background var(--ct-transition-fast) !important;
+
+    &:hover {
+      background: var(--ct-primary-50) !important;
+    }
+
+    > td {
+      font-size: 0.875rem !important;
+      padding: 0.875rem 1rem !important;
+    }
+  }
+}
+
+.p-tag {
+  font-family: var(--ct-font-family) !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  border-radius: var(--ct-radius-full) !important;
+  padding: 0.25rem 0.75rem !important;
+}
+
+.p-breadcrumb {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+
+  .p-menuitem-text {
+    font-size: 0.875rem !important;
+  }
+}
+
+/* Panel Menu overrides for sidebar styling */
+.p-panelmenu {
+  .p-panelmenu-header-action {
+    border-radius: var(--ct-radius-sm) !important;
+    transition: all var(--ct-transition-fast) !important;
+  }
+}
+
+/* ============================================
+   Utility Classes
+   ============================================ */
+.ct-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.ct-section {
+  padding: var(--ct-section-padding) 0;
+}
+
+.ct-gradient-text {
+  background: var(--ct-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ct-glass {
+  background: var(--ct-glass-bg);
+  backdrop-filter: var(--ct-glass-blur);
+  -webkit-backdrop-filter: var(--ct-glass-blur);
+  border: 1px solid var(--ct-glass-border);
+  box-shadow: var(--ct-glass-shadow);
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ct-gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ct-gray-300);
+  border-radius: 3px;
+
+  &:hover {
+    background: var(--ct-gray-400);
+  }
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.5); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.5s ease-out forwards;
+}

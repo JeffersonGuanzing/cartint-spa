@@ -11,6 +11,13 @@
 npm-debug.log
 yarn-error.log
 
+# Environment variables
+.env
+.env.local
+.env.*.local
+src/environments/
+src/environments/environment*.ts
+
 # IDEs and editors
 .idea/
 .project
