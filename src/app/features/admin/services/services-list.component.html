@@ -1,0 +1,12 @@
+<app-page-header title="Services" subtitle="Manage your tinting packages and pricing" [breadcrumbs]="breadcrumbs">
+  <p-button label="Add Service" icon="pi pi-plus" rounded="true" size="small"></p-button>
+</app-page-header>
+
+<div class="mt-4">
+  <app-data-table 
+    [data]="services" 
+    [columns]="columns" 
+    [actions]="actions"
+    [globalFilterFields]="['name', 'category']"
+  ></app-data-table>
+</div>

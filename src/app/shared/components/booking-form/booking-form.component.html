@@ -1,0 +1,86 @@
+<form [formGroup]="bookingForm" (ngSubmit)="onSubmit()" class="booking-form">
+  <div class="grid p-fluid">
+    <!-- Customer -->
+    <div class="col-12 md:col-6 field">
+      <label for="customer_id" class="font-bold">Customer</label>
+      <p-dropdown id="customer_id" formControlName="customer_id" [options]="customers" optionLabel="full_name"
+        optionValue="guid" placeholder="Select Customer" [filter]="true" filterBy="full_name"
+        [loading]="loading"></p-dropdown>
+      <small class="p-error block"
+        *ngIf="bookingForm.get('customer_id')?.invalid && bookingForm.get('customer_id')?.touched">
+        Customer is required.
+      </small>
+    </div>
+
+    <!-- Assigned Service Staff -->
+    <div class="col-12 md:col-6 field">
+      <label for="employee_id" class="font-bold">Assigned Staff</label>
+      <p-dropdown id="employee_id" formControlName="employee_id" [options]="employees" optionLabel="full_name"
+        optionValue="guid" placeholder="Select Staff Member" [filter]="true" filterBy="full_name"
+        [loading]="loading"></p-dropdown>
+    </div>
+
+    <!-- Date & Time -->
+    <div class="col-12 md:col-6 field">
+      <label for="service_date" class="font-bold">Service Date</label>
+      <p-calendar id="service_date" formControlName="service_date" dateFormat="yy-mm-dd" [showIcon]="true"
+        placeholder="YYYY-MM-DD"></p-calendar>
+      <small class="p-error block"
+        *ngIf="bookingForm.get('service_date')?.invalid && bookingForm.get('service_date')?.touched">
+        Date is required.
+      </small>
+    </div>
+
+    <div class="col-12 md:col-6 field">
+      <label for="service_time" class="font-bold">Service Time</label>
+      <p-calendar id="service_time" formControlName="service_time" [timeOnly]="true" [showIcon]="true"
+        icon="pi pi-clock" placeholder="HH:MM"></p-calendar>
+    </div>
+
+    <!-- Location -->
+    <div class="col-12 field">
+      <label for="service_location" class="font-bold">Service Location / Address</label>
+      <input pInputText id="service_location" formControlName="service_location"
+        placeholder="Enter address or location details" />
+    </div>
+
+    <!-- Status & Payment Status -->
+    <div class="col-12 md:col-6 field">
+      <label for="status_id" class="font-bold">Booking Status</label>
+      <p-dropdown id="status_id" formControlName="status_id" [options]="statuses" optionLabel="status1"
+        optionValue="guid" placeholder="Status"></p-dropdown>
+    </div>
+
+    <div class="col-12 md:col-6 field">
+      <label for="payment_status_id" class="font-bold">Payment Status</label>
+      <p-dropdown id="payment_status_id" formControlName="payment_status_id" [options]="paymentStatuses"
+        optionLabel="status" optionValue="guid" placeholder="Payment Status"></p-dropdown>
+    </div>
+
+    <!-- Amounts -->
+    <div class="col-12 md:col-6 field">
+      <label for="deposit_amount" class="font-bold">Deposit Amount</label>
+      <p-inputNumber id="deposit_amount" formControlName="deposit_amount" mode="currency" currency="PHP"
+        locale="en-PH"></p-inputNumber>
+    </div>
+
+    <div class="col-12 md:col-6 field">
+      <label for="total_amount" class="font-bold">Total Amount</label>
+      <p-inputNumber id="total_amount" formControlName="total_amount" mode="currency" currency="PHP"
+        locale="en-PH"></p-inputNumber>
+    </div>
+
+    <!-- Notes -->
+    <div class="col-12 field">
+      <label for="notes" class="font-bold">Additional Notes</label>
+      <textarea pInputTextarea id="notes" formControlName="notes" rows="4"
+        placeholder="Special Requests, Vehicle Details, etc."></textarea>
+    </div>
+  </div>
+
+  <div class="form-actions mt-4 flex justify-content-end gap-2">
+    <p-button type="button" label="Cancel" icon="pi pi-times" severity="secondary" (onClick)="onCancel()"></p-button>
+    <p-button type="submit" [label]="booking ? 'Update Booking' : 'Create Booking'" icon="pi pi-check"
+      [loading]="loading"></p-button>
+  </div>
+</form>

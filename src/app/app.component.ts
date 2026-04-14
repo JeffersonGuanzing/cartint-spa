@@ -1,6 +1,5 @@
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import {
-  Event as RouterEvent,
   RouterOutlet
 } from '@angular/router';
 import { NgxUiLoaderModule } from 'ngx-ui-loader';

@@ -1,0 +1,13 @@
+<div class="stat-card" [style.--accent-color]="color">
+  <div class="stat-card__icon-wrapper">
+    <i [class]="icon" class="stat-card__icon"></i>
+  </div>
+  <div class="stat-card__content">
+    <span class="stat-card__value">{{ value }}</span>
+    <span class="stat-card__label">{{ label }}</span>
+    <span *ngIf="trend" class="stat-card__trend" [class.stat-card__trend--up]="trendUp" [class.stat-card__trend--down]="!trendUp">
+      <i [class]="trendUp ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"></i>
+      {{ trend }}
+    </span>
+  </div>
+</div>

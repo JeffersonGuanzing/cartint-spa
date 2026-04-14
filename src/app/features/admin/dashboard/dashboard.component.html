@@ -1,0 +1,28 @@
+<app-page-header title="Admin Dashboard" subtitle="Overview of your car tint business performance" [breadcrumbs]="breadcrumbs"></app-page-header>
+
+<div class="grid mb-6">
+  <div class="col-12 sm:col-6 lg:col-3 p-3">
+    <app-stat-card label="Total Bookings" [value]="1248" icon="pi pi-calendar" color="#6366f1" trend="+12%" [trendUp]="true"></app-stat-card>
+  </div>
+  <div class="col-12 sm:col-6 lg:col-3 p-3">
+    <app-stat-card label="Pending Approvals" [value]="14" icon="pi pi-clock" color="#f59e0b" trend="-2%" [trendUp]="true"></app-stat-card>
+  </div>
+  <div class="col-12 sm:col-6 lg:col-3 p-3">
+    <app-stat-card label="Total Revenue" value="₱245,600" icon="pi pi-money-bill" color="#10b981" trend="+8%" [trendUp]="true"></app-stat-card>
+  </div>
+  <div class="col-12 sm:col-6 lg:col-3 p-3">
+    <app-stat-card label="Customer Rating" value="4.9 / 5" icon="pi pi-star" color="#06b6d4"></app-stat-card>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="col-12 p-3">
+    <div class="card p-4 bg-white border-round-xl border-1 border-200">
+      <div class="flex justify-content-between align-items-center mb-4">
+        <h3 class="m-0 text-xl font-bold">Recent Bookings</h3>
+        <a routerLink="/admin/bookings" class="text-sm font-semibold text-primary hover:underline">View All</a>
+      </div>
+      <app-data-table [data]="recentBookings" [columns]="columns" [paginator]="false" [rows]="5"></app-data-table>
+    </div>
+  </div>
+</div>

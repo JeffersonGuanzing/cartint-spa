@@ -28,32 +28,25 @@ export class AuthLinkService {
             switchMap(async (isLoggedIn) => {
               if (isLoggedIn) {
                 const token = await this._keycloakService.getToken();
-                
-                const headers: Record<string, string> = {
-                  Authorization: `Bearer ${token}`
-                };                
-
                 operation.setContext(({ headers: existingHeaders = {} }) => ({
                   headers: {
                     ...existingHeaders,
-                    ...headers
+                    Authorization: `Bearer ${token}`
                   }
                 }));
               }
-              // This returns the Apollo Observable
-              return forward(operation);
             })
           )
           .subscribe({
-            next: (forwardObservable) => {
-              // Now we subscribe to the Apollo Observable returned by forward()
-              forwardObservable.subscribe({
+            next: () => {
+              // Subscribe to the Apollo Observable directly — no wrapping
+              forward(operation).subscribe({
                 next: (result) => observer.next(result),
-                error: (error) => observer.error(error),
+                error: (err) => observer.error(err),
                 complete: () => observer.complete()
               });
             },
-            error: (error) => observer.error(error)
+            error: (err) => observer.error(err)
           });
       });
     });

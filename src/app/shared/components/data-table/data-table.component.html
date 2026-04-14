@@ -1,0 +1,108 @@
+<div class="data-table-wrapper">
+  <!-- Search toolbar -->
+  <div class="data-table-toolbar" *ngIf="globalFilterFields.length > 0">
+    <p-iconfield>
+      <p-inputicon styleClass="pi pi-search" />
+      <input
+        pInputText
+        type="text"
+        placeholder="Search records..."
+        (input)="onGlobalFilter($event)"
+        class="data-table-search"
+      />
+    </p-iconfield>
+  </div>
+
+  <!-- Table -->
+  <p-table
+    #dt
+    [value]="data"
+    [columns]="columns"
+    [paginator]="paginator"
+    [rows]="rows"
+    [rowsPerPageOptions]="[5, 10, 25, 50]"
+    [loading]="loading"
+    [globalFilterFields]="globalFilterFields"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    dataKey="guid"
+    responsiveLayout="scroll"
+    styleClass="p-datatable-sm"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of columns"
+            [pSortableColumn]="col.sortable !== false ? col.field : undefined"
+            [style.width]="col.width || 'auto'">
+          {{ col.header }}
+          <p-sortIcon *ngIf="col.sortable !== false" [field]="col.field"></p-sortIcon>
+        </th>
+        <th *ngIf="actions.length > 0" style="width: 120px; text-align: center;">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td *ngFor="let col of columns">
+          <ng-container [ngSwitch]="col.type">
+            <!-- Badge type -->
+            <ng-container *ngSwitchCase="'badge'">
+              <app-status-badge [status]="getNestedValue(row, col.field)"></app-status-badge>
+            </ng-container>
+
+            <!-- Currency type -->
+            <ng-container *ngSwitchCase="'currency'">
+              <span class="text-currency">{{ getNestedValue(row, col.field) | currency:'PHP':'symbol':'1.2-2' }}</span>
+            </ng-container>
+
+            <!-- Date type -->
+            <ng-container *ngSwitchCase="'date'">
+              <span class="text-date">{{ getNestedValue(row, col.field) | date:'MMM dd, yyyy' }}</span>
+            </ng-container>
+
+            <!-- Boolean type -->
+            <ng-container *ngSwitchCase="'boolean'">
+              <p-tag
+                [value]="getNestedValue(row, col.field) ? 'Active' : 'Inactive'"
+                [severity]="getNestedValue(row, col.field) ? 'success' : 'danger'"
+              ></p-tag>
+            </ng-container>
+
+            <!-- Default text -->
+            <ng-container *ngSwitchDefault>
+              {{ getNestedValue(row, col.field) }}
+            </ng-container>
+          </ng-container>
+        </td>
+
+        <!-- Actions column -->
+        <td *ngIf="actions.length > 0" class="actions-cell">
+          <div class="actions-wrapper">
+            <p-button
+              *ngFor="let action of actions"
+              [icon]="action.icon"
+              [severity]="action.severity || 'secondary'"
+              [rounded]="true"
+              [text]="true"
+              [pTooltip]="action.tooltip || action.label"
+              tooltipPosition="top"
+              (onClick)="onActionClick(action.label, row)"
+              size="small"
+            ></p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="columns.length + (actions.length > 0 ? 1 : 0)" class="empty-message">
+          <div class="empty-state">
+            <i class="pi pi-inbox"></i>
+            <p>{{ emptyMessage }}</p>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

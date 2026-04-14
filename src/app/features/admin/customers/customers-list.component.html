@@ -1,0 +1,12 @@
+<app-page-header title="Customers" subtitle="Manage your client database and history" [breadcrumbs]="breadcrumbs">
+  <p-button label="Add Customer" icon="pi pi-user-plus" rounded="true" size="small"></p-button>
+</app-page-header>
+
+<div class="mt-4">
+  <app-data-table 
+    [data]="customers" 
+    [columns]="columns" 
+    [actions]="actions"
+    [globalFilterFields]="['full_name', 'email', 'phone', 'city']"
+  ></app-data-table>
+</div>

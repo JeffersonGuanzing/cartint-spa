@@ -10,7 +10,7 @@ export interface AppNavigation {
   standalone?: boolean;
   sub_label?: string;
   module?: string;
-}
+}  
 
 export interface SidebarConfig {
   branding: {

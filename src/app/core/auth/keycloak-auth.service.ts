@@ -37,7 +37,7 @@ export class KeycloakAuthService implements OnDestroy {
     const options: KeycloakOptions = {
       config: keycloakConfig,
       initOptions: {
-        onLoad: 'login-required',
+        onLoad: 'check-sso',
         silentCheckSsoRedirectUri: window.location.origin + '/files/silent-check-sso.html',
         pkceMethod: 'S256',
         checkLoginIframe: false,
@@ -51,9 +51,17 @@ export class KeycloakAuthService implements OnDestroy {
 
     try {
       const initialized = await this._keycloackAuthService.init(options);
+
       if (initialized) {
         this.setupUserProfileObservable();
         this._iniitialized.next(true);
+      }
+
+      if (this.shouldRedirectToLogin()) {
+        const isLoggedIn = this._keycloackAuthService.isLoggedIn();
+        if (!isLoggedIn) {
+          await this.login();
+        }
       }
 
       return initialized;
@@ -73,7 +81,12 @@ export class KeycloakAuthService implements OnDestroy {
     }
 
     const routePaths = this.router.config.flatMap((r) => this.getFullPaths(r));
-    return !routePaths.some((path) => path.startsWith('/public') && currentPath.startsWith(path.split(':')[0]));
+
+    console.log(`Redirect or not`, !routePaths.some((path) => (path.startsWith('/public') || path.startsWith('/landing')) &&
+      currentPath.startsWith(path.split(':')[0])));
+
+    return !routePaths.some((path) => (path.startsWith('/public') || path.startsWith('/landing')) &&
+      currentPath.startsWith(path.split(':')[0]));
   }
 
   /**
