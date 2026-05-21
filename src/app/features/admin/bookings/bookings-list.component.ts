@@ -4,8 +4,8 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { ButtonModule } from 'primeng/button';
 import { ColumnDef, ActionDef, Breadcrumb } from '../../../shared/components/index';
-import { Bookings, Query } from '../../../graphql/graphql';
-import { gql, Mutation, Apollo } from 'apollo-angular';
+import { Query } from '../../../graphql/graphql';
+import { gql, Apollo } from 'apollo-angular';
 
 const GET_BOOKINGS = gql`
   query BookingAll {
@@ -56,7 +56,7 @@ export class BookingsListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.getBookings(); 
+    this.getBookings();
   }
 
   breadcrumbs: Breadcrumb[] = [
@@ -84,20 +84,20 @@ export class BookingsListComponent implements OnInit {
       query: GET_BOOKINGS,
       fetchPolicy: 'cache-and-network'
     }).valueChanges
-    .subscribe(({ data }) => {
+      .subscribe(({ data }) => {
 
-      const rawBookings = data.bookingAll || [];
+        const rawBookings = data.bookingAll || [];
 
-      this.bookings = rawBookings.map((booking) => ({
-        guid: booking.guid!,
-        customer_name: `${booking.customer?.first_name ?? ''} ${booking.customer?.last_name ?? ''}`
-          .trim() || 'Unknown Customer',
-        service_date: booking.service_date!,
-        service_time: booking.service_time!,
-        service_location: booking.service_location!,
-        status: booking.status?.status1 ?? 'Unknown',
-        total_amount: booking.total_amount ?? 0
-      }));
-    });
+        this.bookings = rawBookings.map((booking) => ({
+          guid: booking.guid!,
+          customer_name: `${booking.customer?.first_name ?? ''} ${booking.customer?.last_name ?? ''}`
+            .trim() || 'Unknown Customer',
+          service_date: booking.service_date!,
+          service_time: booking.service_time!,
+          service_location: booking.service_location!,
+          status: booking.status?.status1 ?? 'Unknown',
+          total_amount: booking.total_amount ?? 0
+        }));
+      });
   }
 }

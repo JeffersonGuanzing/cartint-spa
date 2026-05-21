@@ -10,7 +10,7 @@ import { HttpLink } from 'apollo-angular/http';
 import { routes } from './app.routes';
 import { Apollo, APOLLO_OPTIONS } from 'apollo-angular';
 import { ApolloClientOptions, InMemoryCache } from '@apollo/client/core';
-import { environment } from '../environments/environment-staging'; 
+import { environment } from '../environments/environment-staging';
 import { BrowserModule, provideClientHydration, withNoHttpTransferCache } from '@angular/platform-browser';
 import { HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptors, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -26,6 +26,7 @@ import { authInterceptor } from './core/auth/auth-interceptor';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { DialogService } from 'primeng/dynamicdialog';
 import { KeycloakService, provideKeycloak } from 'keycloak-angular';
 import { AuthLinkService } from './core/auth/auth-link.service';
 import { apolloOptionsFactory } from './core/configs/apollo.config';
@@ -62,6 +63,7 @@ export const appConfig: ApplicationConfig = {
     ConfirmationService,
     KeycloakAuthService,
     AuthLinkService,
+    DialogService,
     {
       provide: APOLLO_OPTIONS,
       useFactory: apolloOptionsFactory,

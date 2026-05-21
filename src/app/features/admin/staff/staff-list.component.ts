@@ -1,9 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { ButtonModule } from 'primeng/button';
-import { ColumnDef, ActionDef, Breadcrumb } from '../../../shared/components/index';
+import { ColumnDef, ActionDef, Breadcrumb, RowActionEvent } from '../../../shared/components/index';
+import { v4 as uuidv4 } from 'uuid';
+import { CrudModalService } from '../../../shared/components/crud-modal/crud-modal.service';
+import { StaffApi } from './staff.api';
+import { Employees, Role } from '../../../graphql/graphql';
+import { Validators } from '@angular/forms';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'app-staff-list',
@@ -12,7 +18,21 @@ import { ColumnDef, ActionDef, Breadcrumb } from '../../../shared/components/ind
   templateUrl: './staff-list.component.html',
   styleUrl: './staff-list.component.scss'
 })
-export class StaffListComponent {
+export class StaffListComponent implements OnInit {
+
+  employees: Employees[] = [];
+  roles: Role[] = [];
+
+  constructor(
+    private _staffApi: StaffApi,
+    private _crudModal: CrudModalService
+  ) { }
+
+  ngOnInit(): void {
+    this.getStaff();
+    this.getStaffRoles();
+  }
+
   breadcrumbs: Breadcrumb[] = [
     { label: 'Admin', route: '/admin' },
     { label: 'Staff' }
@@ -31,9 +51,131 @@ export class StaffListComponent {
     { label: 'Schedule', icon: 'pi pi-calendar', severity: 'success' }
   ];
 
-  staff = [
-    { guid: '1', full_name: 'Tech One', email: 'tech1@example.com', role: 'Senior Installer', hire_date: '2022-01-15', is_active: true },
-    { guid: '2', full_name: 'Tech Two', email: 'tech2@example.com', role: 'Junior Installer', hire_date: '2023-05-10', is_active: true },
-    { guid: '3', full_name: 'Admin Staff', email: 'admin@example.com', role: 'Manager', hire_date: '2021-11-20', is_active: true }
-  ];
+  private getStaffFields(): any[] {
+    return [
+      {
+        key: 'email',
+        label: 'Email Address',
+        type: 'text' as const,
+        validators: [Validators.required],
+        colClass: 'col-12',
+      },
+      {
+        key: 'first_name',
+        label: 'First Name',
+        type: 'text' as const,
+        validators: [Validators.required],
+        colClass: 'col-12 md:col-6',
+      },
+      {
+        key: 'last_name',
+        label: 'Last Name',
+        type: 'text' as const,
+        validators: [Validators.required],
+        colClass: 'col-12 md:col-6',
+      },
+      {
+        key: 'phone',
+        label: 'Phone Number',
+        type: 'text' as const,
+        validators: [Validators.required],
+        colClass: 'col-12',
+      },
+      {
+        key: 'hire_date',
+        label: 'Hire Date',
+        type: 'date' as const,
+        validators: [Validators.required],
+        colClass: 'col-12 md:col-6',
+      },
+      {
+        key: 'hourly_rate',
+        label: 'Hourly Rate',
+        type: 'number' as const,
+        colClass: 'col-12 md:col-6',
+      },
+      {
+        key: 'role_id',
+        label: 'Role',
+        type: 'dropdown' as const,
+        validators: [Validators.required],
+        options: this.roles.map(c => ({
+          label: c.name,
+          value: c.guid
+        })),
+        colClass: 'col-12 md:col-6',
+      }
+    ];
+  }
+
+  onAdd(): void {
+    this.getStaff();
+    this.getStaffRoles();
+
+    this._crudModal.open({
+      mode: 'create',
+      title: 'Add Staff',
+      fields: this.getStaffFields(),
+      submitFn: (data) => {
+        const payload = { ...data, guid: uuidv4() };
+        if (payload.hire_date) {
+          const d = new Date(payload.hire_date);
+          payload.hire_date = `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}-${('0' + d.getDate()).slice(-2)}`;
+        }
+        return this._staffApi.addStaff(payload);
+      },
+      onSuccess: () => this.getStaff(),
+    });
+  }
+
+  onRowAction(event: RowActionEvent): void {
+    const { action, data } = event;
+
+    if (action === 'View') {
+      console.log('Viewing Modal')
+      this._crudModal.open({
+        mode: 'read',
+        title: 'Staff Details',
+        fields: this.getStaffFields(),
+        loader: () =>
+          this._staffApi
+            .getStaffSingle({ guid: { eq: data.guid } })
+            .pipe(map(({ data: res }: any) => res.employeeSingle)),
+      });
+    }
+
+    if (action === 'Edit') {
+      this._crudModal.open({
+        mode: 'update',
+        title: 'Edit Staff',
+        fields: this.getStaffFields(),
+        loader: () =>
+          this._staffApi
+            .getStaffSingle({ guid: { eq: data.guid } })
+            .pipe(map(({ data: res }: any) => res.employeeSingle)),
+        submitFn: (formData) => {
+          const payload = { ...formData, guid: data.guid };
+          if (payload.hire_date) {
+            const d = new Date(payload.hire_date);
+            payload.hire_date = `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}-${('0' + d.getDate()).slice(-2)}`;
+          }
+          return this._staffApi.updateStaff(payload);
+        },
+        onSuccess: () => this.getStaff(),
+      });
+    }
+  }
+
+  getStaff() {
+    this._staffApi.getAllStaff().subscribe(res => {
+      this.employees = res;
+    });
+  }
+
+  getStaffRoles() {
+    this._staffApi.getAllStaffRole().subscribe(res => {
+      this.roles = res;
+    });
+
+  }
 }

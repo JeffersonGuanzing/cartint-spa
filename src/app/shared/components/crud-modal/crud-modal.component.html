@@ -1,0 +1,89 @@
+<div class="p-fluid px-2">
+
+    <!-- Loading skeleton while fetching -->
+    <div *ngIf="isFetching" class="grid mt-2">
+        <div class="col-12" *ngFor="let i of [1,2,3]">
+            <p-skeleton height="2.5rem" styleClass="mb-1" />
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form *ngIf="!isFetching" [formGroup]="form" class="grid mt-2">
+
+        <ng-container *ngFor="let field of config.fields">
+            <div [class]="field.colClass ?? 'col-12'">
+                <label class="block font-medium mb-1">
+                    {{ field.label }}
+                    <span class="text-red-400" *ngIf="field.validators?.length">*</span>
+                </label>
+
+                <!-- TEXT -->
+                <ng-container *ngIf="field.type === 'text'">
+                    <input pInputText [formControlName]="field.key" [placeholder]="field.placeholder ?? ''"
+                        class="w-full" [class.ng-invalid]="isInvalid(field.key)"
+                        [class.ng-dirty]="isInvalid(field.key)" />
+                </ng-container>
+
+                <!-- NUMBER -->
+                <ng-container *ngIf="field.type === 'number'">
+                    <p-inputNumber [formControlName]="field.key" [placeholder]="field.placeholder ?? ''"
+                        styleClass="w-full" [class.ng-invalid]="isInvalid(field.key)" />
+                </ng-container>
+
+                <!-- CURRENCY -->
+                <ng-container *ngIf="field.type === 'currency'">
+                    <p-inputNumber [formControlName]="field.key" mode="currency"
+                        [currency]="field.currencyCode ?? 'USD'" styleClass="w-full"
+                        [class.ng-invalid]="isInvalid(field.key)" />
+                </ng-container>
+
+                <!-- TEXTAREA -->
+                <ng-container *ngIf="field.type === 'textarea'">
+                    <textarea pInputTextarea [formControlName]="field.key" [placeholder]="field.placeholder ?? ''"
+                        rows="3" autoResize="true" class="w-full" [class.ng-invalid]="isInvalid(field.key)"
+                        [class.ng-dirty]="isInvalid(field.key)"></textarea>
+                </ng-container>
+
+                <!-- DROPDOWN -->
+                <ng-container *ngIf="field.type === 'dropdown'">
+                    <p-dropdown [formControlName]="field.key" [options]="field.options ?? []" optionLabel="label"
+                        optionValue="value" [placeholder]="field.placeholder ?? 'Select...'" styleClass="w-full"
+                        [class.ng-invalid]="isInvalid(field.key)" />
+                </ng-container>
+
+                <!-- SWITCH -->
+                <ng-container *ngIf="field.type === 'switch'">
+                    <div class="flex align-items-center gap-2 mt-1">
+                        <p-inputSwitch [formControlName]="field.key" />
+                        <span class="text-sm text-color-secondary">
+                            {{ form.get(field.key)?.value ? 'Enabled' : 'Disabled' }}
+                        </span>
+                    </div>
+                </ng-container>
+
+                <!-- Date -->
+                <ng-container *ngIf="field.type === 'date'">
+                    <div class="flex align-items-center gap-2 mt-1">
+                        <p-datepicker [formControlName]="field.key" 
+                        [placeholder]="field.placeholder ?? 'Select...'" 
+                        styleClass="w-full"
+                        [class.ng-invalid]="isInvalid(field.key)" />
+                    </div>
+                </ng-container>
+
+                <!-- Validation error -->
+                <small class="p-error block mt-1" *ngIf="isInvalid(field.key)">
+                    {{ field.label }} is required.
+                </small>
+            </div>
+        </ng-container>
+
+    </form>
+
+    <!-- Footer -->
+    <div class="flex justify-content-end gap-2 mt-4 pb-2">
+        <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="close()" />
+        <p-button *ngIf="!isReadOnly" [label]="submitLabel" [loading]="isSubmitting" (onClick)="submit()" />
+    </div>
+
+</div>

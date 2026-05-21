@@ -6,6 +6,7 @@ import { MenuItem } from 'primeng/api';
 import { SidebarModule } from 'primeng/sidebar';
 import { ButtonModule } from 'primeng/button';
 import { Router } from '@angular/router';
+import { KeycloakAuthService } from '../../../core/auth/keycloak-auth.service';
 
 @Component({
   selector: 'app-sidebar-nav',
@@ -22,7 +23,9 @@ export class SidebarNavComponent {
   @Output() mobileVisibleChange = new EventEmitter<boolean>();
   @Output() toggleCollapse = new EventEmitter<void>();
 
-  constructor(private router: Router) {}
+  constructor(private router: Router,
+      private _keycloakAuthService: KeycloakAuthService
+  ) {}
 
   expandedItems: { [key: string]: boolean } = {};
 
@@ -68,5 +71,9 @@ export class SidebarNavComponent {
 
   onToggleCollapse() {
     this.toggleCollapse.emit();
+  }
+
+  logout() {
+    this._keycloakAuthService.logout();
   }
 }

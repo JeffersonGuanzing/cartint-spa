@@ -61,6 +61,9 @@ export class KeycloakAuthService implements OnDestroy {
         const isLoggedIn = this._keycloackAuthService.isLoggedIn();
         if (!isLoggedIn) {
           await this.login();
+        } else {
+            await this.router.navigate(['/admin']);
+
         }
       }
 
@@ -109,6 +112,7 @@ export class KeycloakAuthService implements OnDestroy {
     this.keycloackEventsSubscription = this._keycloackAuthService.keycloakEvents$.subscribe(async (event) => {
       if (event.type === KeycloakEventTypeLegacy.OnAuthSuccess || event.type === KeycloakEventTypeLegacy.OnAuthRefreshSuccess) {
         try {
+          await this.router.navigate(['/admin']);
           const profile = await this._keycloackAuthService.loadUserProfile();
           this._profile.next(profile);
           this._authSucess.next(true);
@@ -151,6 +155,11 @@ export class KeycloakAuthService implements OnDestroy {
   // logs in the user by redirecting to the Keycloak login page
   public login(): Promise<void> {
     return this._keycloackAuthService.login();
+  }
+
+  // logs out the user by redirecting to the Keycloak login page
+  public logout(): Promise<void> {
+    return this._keycloackAuthService.logout();
   }
 
   /**

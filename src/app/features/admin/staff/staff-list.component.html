@@ -1,9 +1,9 @@
 <app-page-header title="Staff Directory" subtitle="Manage your technicians and administrative staff"
   [breadcrumbs]="breadcrumbs">
-  <p-button label="Add Staff Member" icon="pi pi-user-plus" rounded="true" size="small"></p-button>
+  <p-button label="Add Staff Member" icon="pi pi-user-plus" rounded="true" size="small" (onClick)="onAdd()"></p-button>
 </app-page-header>
 
 <div class="mt-4">
-  <app-data-table [data]="staff" [columns]="columns" [actions]="actions"
-    [globalFilterFields]="['full_name', 'email', 'role']"></app-data-table>
+  <app-data-table [data]="employees" [columns]="columns" [actions]="actions"
+    [globalFilterFields]="['full_name', 'email', 'role']" (rowAction)="onRowAction($event)"></app-data-table>
 </div>

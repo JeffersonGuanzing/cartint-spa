@@ -1,5 +1,6 @@
 <!-- Desktop Sidebar -->
-<aside class="sidebar-desktop" [class.sidebar-desktop--collapsed]="collapsed" role="navigation" aria-label="Main Navigation">
+<aside class="sidebar-desktop" [class.sidebar-desktop--collapsed]="collapsed" role="navigation"
+  aria-label="Main Navigation">
   <div class="sidebar-rail">
     <div class="sidebar-header">
       <div class="sidebar-logo">
@@ -9,9 +10,7 @@
 
     <div class="rail-icons">
       <ng-container *ngFor="let item of menuItems">
-        <div class="rail-icon-wrapper" 
-             [class.active]="isItemActive(item)"
-             (click)="onRailIconClick(item)">
+        <div class="rail-icon-wrapper" [class.active]="isItemActive(item)" (click)="onRailIconClick(item)">
           <i [class]="item.icon"></i>
           <span class="rail-badge" *ngIf="item.badge"></span>
         </div>
@@ -28,15 +27,8 @@
   <div class="sidebar-drawer" *ngIf="!collapsed">
     <div class="drawer-header">
       <span class="sidebar-title">CarTint <span class="text-primary font-bold">Pro</span></span>
-      <p-button 
-        icon="pi pi-angle-left" 
-        [rounded]="true" 
-        [text]="true" 
-        size="small"
-        (onClick)="onToggleCollapse()"
-        styleClass="sidebar-toggle"
-        [attr.aria-label]="'Collapse sidebar'"
-      ></p-button>
+      <p-button icon="pi pi-angle-left" [rounded]="true" [text]="true" size="small" (onClick)="onToggleCollapse()"
+        styleClass="sidebar-toggle" [attr.aria-label]="'Collapse sidebar'"></p-button>
     </div>
 
     <div class="sidebar-content">
@@ -53,7 +45,12 @@
       <div class="user-info">
         <div class="user-details">
           <span class="user-name">Admin User</span>
-          <span class="user-role">Super Admin</span>
+          <span class="user-role"> Super Admin</span>
+          <!-- After -->
+          <button class="logout-btn" (click)="logout()">
+            <i class="pi pi-sign-out"></i>
+            <span>Logout</span>
+          </button>
         </div>
       </div>
     </div>
@@ -62,18 +59,16 @@
 
 <!-- Recursive Menu Template -->
 <ng-template #menuTemplate let-item let-level="level">
-  <li class="menu-item" [class.has-children]="item.items && item.items.length > 0" [class.expanded]="isExpanded(item)" [attr.data-level]="level">
-    <div class="menu-item-content" 
-         [routerLink]="item.routerLink" 
-         routerLinkActive="active" 
-         [routerLinkActiveOptions]="{exact: true}"
-         (click)="item.items ? toggleSubMenu(item) : null">
-      
+  <li class="menu-item" [class.has-children]="item.items && item.items.length > 0" [class.expanded]="isExpanded(item)"
+    [attr.data-level]="level">
+    <div class="menu-item-content" [routerLink]="item.routerLink" routerLinkActive="active"
+      [routerLinkActiveOptions]="{exact: true}" (click)="item.items ? toggleSubMenu(item) : null">
+
       <div class="item-label-group">
         <i [class]="item.icon" *ngIf="item.icon" class="item-icon"></i>
         <span class="item-label">{{ item.label }}</span>
       </div>
-      
+
       <div class="item-actions">
         <span class="item-badge" *ngIf="item.badge">{{ item.badge }}</span>
         <i class="pi pi-chevron-down toggle-icon" *ngIf="item.items && item.items.length > 0"></i>
@@ -83,21 +78,23 @@
     <ul class="sub-menu" *ngIf="item.items && item.items.length > 0 && isExpanded(item)">
       <div class="tree-line"></div>
       <ng-container *ngFor="let subItem of item.items">
-        <ng-container *ngTemplateOutlet="menuTemplate; context: { $implicit: subItem, level: level + 1 }"></ng-container>
+        <ng-container
+          *ngTemplateOutlet="menuTemplate; context: { $implicit: subItem, level: level + 1 }"></ng-container>
       </ng-container>
     </ul>
   </li>
 </ng-template>
 
 <!-- Mobile Sidebar (Overlay) -->
-<p-sidebar [(visible)]="mobileVisible" (onHide)="onMobileHide()" styleClass="ct-mobile-sidebar" role="navigation" aria-label="Mobile Navigation">
+<p-sidebar [(visible)]="mobileVisible" (onHide)="onMobileHide()" styleClass="ct-mobile-sidebar" role="navigation"
+  aria-label="Mobile Navigation">
   <div class="sidebar-header border-none mb-4">
     <div class="sidebar-logo">
       <i class="pi pi-shield ct-gradient-text" style="font-size: 1.5rem" aria-hidden="true"></i>
       <span class="sidebar-title">CarTint <span class="text-primary font-bold">Pro</span></span>
     </div>
   </div>
-  
+
   <nav class="custom-nav mobile-nav">
     <ul class="root-menu">
       <ng-container *ngFor="let item of menuItems">

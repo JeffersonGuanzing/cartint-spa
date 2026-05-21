@@ -21,7 +21,7 @@
 
   &--collapsed {
     width: var(--rail-width);
-    
+
     .sidebar-drawer {
       opacity: 0;
       pointer-events: none;
@@ -161,7 +161,10 @@
   overflow-y: auto;
   padding: 0 1rem;
 
-  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
   &::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.1);
     border-radius: 2px;
@@ -169,7 +172,7 @@
 }
 
 .sidebar-footer {
-  padding: 1.25rem;
+  padding: 1rem 1.25rem; // slightly reduced from 1.25rem
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(0, 0, 0, 0.1);
 }
@@ -177,17 +180,20 @@
 .user-info {
   display: flex;
   flex-direction: column;
+  gap: 0;
 }
 
 .user-name {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.875rem; // down from 0.9rem to match the tighter footer
   color: white;
+  line-height: 1.3;
 }
 
 .user-role {
-  font-size: 0.75rem;
+  font-size: 0.7rem; // slightly smaller for hierarchy
   color: var(--ct-gray-400);
+  line-height: 1.3;
 }
 
 /* 3. Custom Nav Styles */
@@ -219,7 +225,7 @@
       display: flex;
       align-items: center;
       gap: 0.875rem;
-      
+
       .item-icon {
         font-size: 1.1rem;
         color: var(--ct-gray-400);
@@ -230,7 +236,7 @@
     &:hover {
       background: rgba(255, 255, 255, 0.05);
       color: white;
-      
+
       .item-icon {
         color: white;
       }
@@ -241,7 +247,7 @@
       color: white;
       font-weight: 600;
       border-color: rgba(99, 102, 241, 0.2);
-      
+
       .item-label {
         color: white;
       }
@@ -253,10 +259,10 @@
   }
 
   &.has-children.expanded {
-    > .menu-item-content {
+    >.menu-item-content {
       background: rgba(255, 255, 255, 0.03);
       color: white;
-      
+
       .toggle-icon {
         transform: rotate(180deg);
       }
@@ -298,8 +304,9 @@
   height: 24px !important;
   background: rgba(255, 255, 255, 0.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: var(--ct-success) !important; /* Match the "Pro" green */
-  
+  color: var(--ct-success) !important;
+  /* Match the "Pro" green */
+
   &:hover {
     background: rgba(255, 255, 255, 0.1) !important;
     transform: scale(1.1);
@@ -334,11 +341,13 @@
         background: white;
         color: var(--ct-gray-900);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        
-        .item-label { color: var(--ct-gray-900); }
+
+        .item-label {
+          color: var(--ct-gray-900);
+        }
       }
     }
-    
+
     /* Small dot for sub-menu items */
     &::before {
       content: '';
@@ -360,7 +369,7 @@
     background: rgba(255, 255, 255, 0.03);
     margin-bottom: 0.5rem;
   }
-  
+
   .sub-menu {
     background: rgba(0, 0, 0, 0.1);
     border-radius: 12px;
@@ -379,6 +388,41 @@
     .p-sidebar-close {
       color: white !important;
     }
+  }
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: var(--ct-gray-400);
+  font-size: 0.875rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+
+  i {
+    font-size: 0.95rem;
+  }
+
+  &:hover {
+    background: rgba(255, 60, 60, 0.1);
+    border-color: rgba(255, 60, 60, 0.2);
+    color: #ff6b6b;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.15);
   }
 }
 
