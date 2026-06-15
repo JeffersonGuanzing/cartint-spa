@@ -37,11 +37,9 @@ export class KeycloakAuthService implements OnDestroy {
     const options: KeycloakOptions = {
       config: keycloakConfig,
       initOptions: {
-        onLoad: 'check-sso',
-        silentCheckSsoRedirectUri: window.location.origin + '/files/silent-check-sso.html',
+        onLoad: 'login-required',
         pkceMethod: 'S256',
         checkLoginIframe: false,
-        silentCheckSsoFallback: false,
         flow: 'standard'
       },
       enableBearerInterceptor: true,
