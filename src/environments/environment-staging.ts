@@ -6,9 +6,9 @@ export const environment: any = {
   API_URL: '',
   API_URL_DEV: 'https://localhost:7281',
   KEYCLOAK: {
-    URL: 'http://localhost:8080',
-    REALM: 'myrealm',
-    CLIENT_ID: 'dev-realm'
+    URL: 'https://euc1.auth.ac/auth',
+    REALM: 'cartint-realm',
+    CLIENT_ID: 'cartint'
   },
   DEV: true,
 };
