@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError } from 'rxjs';
+import { catchError, throwError, from, switchMap } from 'rxjs';
 import { KeycloakAuthService } from './keycloak-auth.service';
 
 /**
@@ -19,18 +19,31 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  // Skip if not logged in
-  if (!keycloakService.isLoggedIn()) {
-    return next(req);
-  }
-
-  return next(req).pipe(
-    catchError((err) => {
-      // Check if it's a 401 error (Unauthorized)
-      if (err instanceof HttpErrorResponse && err.status === 401) {
-        keycloakService.login(); // Trigger login on 401 Unauthorized
+  return from(keycloakService.isLoggedIn()).pipe(
+    switchMap(isLoggedIn => {
+      if (!isLoggedIn) {
+        return next(req);
       }
-      return throwError(() => err); // Rethrow the error after handling
+
+      return from(keycloakService.getToken()).pipe(
+        switchMap(token => {
+          const authReq = req.clone({
+            setHeaders: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+
+          return next(authReq).pipe(
+            catchError((err) => {
+              // Check if it's a 401 error (Unauthorized)
+              if (err instanceof HttpErrorResponse && err.status === 401) {
+                keycloakService.login(); // Trigger login on 401 Unauthorized
+              }
+              return throwError(() => err); // Rethrow the error after handling
+            })
+          );
+        })
+      );
     })
   );
 };

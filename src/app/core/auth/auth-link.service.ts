@@ -1,9 +1,8 @@
 import { Router } from '@angular/router';
 import { inject, Injectable, Injector } from '@angular/core';
-import { ApolloLink, Operation, NextLink, Observable as ApolloObservable } from '@apollo/client/core';
+import { ApolloLink } from '@apollo/client/core';
+import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
-import { from } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
 import { KeycloakAuthService } from './keycloak-auth.service';
 
 @Injectable({
@@ -21,34 +20,22 @@ export class AuthLinkService {
    */
   public createAuthLink(): ApolloLink {
     // Auth token link - adds the token to requests
-    const authMiddleware = new ApolloLink((operation: Operation, forward: NextLink) => {
-      return new ApolloObservable((observer) => {
-        from(this._keycloakService.isLoggedIn())
-          .pipe(
-            switchMap(async (isLoggedIn) => {
-              if (isLoggedIn) {
-                const token = await this._keycloakService.getToken();
-                operation.setContext(({ headers: existingHeaders = {} }) => ({
-                  headers: {
-                    ...existingHeaders,
-                    Authorization: `Bearer ${token}`
-                  }
-                }));
-              }
-            })
-          )
-          .subscribe({
-            next: () => {
-              // Subscribe to the Apollo Observable directly — no wrapping
-              forward(operation).subscribe({
-                next: (result) => observer.next(result),
-                error: (err) => observer.error(err),
-                complete: () => observer.complete()
-              });
-            },
-            error: (err) => observer.error(err)
-          });
-      });
+    const authMiddleware = setContext(async (_, { headers }) => {
+      try {
+        const isLoggedIn = await this._keycloakService.isLoggedIn();
+        if (isLoggedIn) {
+          const token = await this._keycloakService.getToken();
+          return {
+            headers: {
+              ...headers,
+              Authorization: `Bearer ${token}`
+            }
+          };
+        }
+      } catch (error) {
+        console.error('Error fetching token for GraphQL request:', error);
+      }
+      return { headers };
     });
 
     // Error handling link - handles auth errors specifically

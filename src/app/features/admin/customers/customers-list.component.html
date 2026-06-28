@@ -1,5 +1,5 @@
 <app-page-header title="Customers" subtitle="Manage your client database and history" [breadcrumbs]="breadcrumbs">
-  <p-button label="Add Customer" icon="pi pi-user-plus" rounded="true" size="small"></p-button>
+  <p-button label="Add Customer" icon="pi pi-user-plus" rounded="true" size="small" (onClick)="onAdd()"></p-button>
 </app-page-header>
 
 <div class="mt-4">
@@ -7,6 +7,7 @@
     [data]="customers" 
     [columns]="columns" 
     [actions]="actions"
-    [globalFilterFields]="['full_name', 'email', 'phone', 'city']"
+    [globalFilterFields]="['first_name', 'last_name', 'email', 'phone', 'city']"
+    (rowAction)="onRowAction($event)"
   ></app-data-table>
 </div>

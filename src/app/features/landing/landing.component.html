@@ -1,89 +1,89 @@
 <div class="landing-page">
   <!-- Hero Section -->
   <section class="hero-section">
+
     <div class="hero-bg-overlay"></div>
-    <div class="ct-container hero-content">
-      <div class="grid align-items-center">
+    <div class="ct-container w-full hero-content relative z-2 flex flex-column justify-content-center pb-8 pt-4">
+      <div class="grid">
         <div class="col-12 lg:col-7 animate-slide-in-left">
-          <span class="hero-badge">#1 Rated Tinting in the City</span>
-          <h1 class="hero-title">Experience Premium <span class="ct-gradient-text">Window Tinting</span> Excellence</h1>
-          <p class="hero-subtitle">Protect your interior, enhance your privacy, and stay cool with our advanced ceramic
-            film technology.</p>
-          <div class="hero-actions">
-            <p-button label="Book Appointment Now" icon="pi pi-calendar" size="large" rounded="true" routerLink="/book"
-              styleClass="p-button-lg px-6 py-3 mr-3 shadow-glow"></p-button>
-            <p-button label="View Services" icon="pi pi-list" [text]="true" size="large" rounded="true"
-              routerLink="/#services" styleClass="text-white hover:bg-white-alpha-10"></p-button>
+
+          <h1 class="hero-title mb-4" style="font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 800; line-height: 1.15;">
+            Experience <span class="ct-gradient-text"
+              style="background: linear-gradient(135deg, #22d3ee 0%, #34d399 100%); -webkit-background-clip: text;">Premium<br>Window
+              Tinting</span><br>Excellence
+          </h1>
+
+          <p class="hero-subtitle mb-5 text-gray-300" style="max-width: 480px; font-size: 0.9375rem; line-height: 1.6;">
+            Unmatched heat rejection and UV protection for your luxury vehicle. Precision-cut ceramic films designed for
+            those who demand perfection.
+          </p>
+
+          <div class="hero-actions flex gap-3 mb-7 flex-wrap">
+            <p-button label="Book Appointment Now" icon="pi pi-arrow-right" iconPos="right" size="large" rounded="true"
+              routerLink="/book" styleClass="px-5 py-3 font-bold border-none"
+              [style]="{'background': 'var(--ct-accent-light)', 'color': 'var(--ct-gray-900)', 'font-size': '0.875rem'}"></p-button>
+            <p-button label="View Packages" [text]="true" size="large" rounded="true" routerLink="/#services"
+              styleClass="px-5 py-3 font-bold text-white transition-colors border-1 border-white-alpha-20"
+              [style]="{'background': 'rgba(255,255,255,0.05)', 'font-size': '0.875rem'}"></p-button>
+            <p-button label="Create Account" [text]="true" size="large" rounded="true" routerLink="/register"
+              styleClass="px-5 py-3 font-bold text-white transition-colors border-1 border-white-alpha-20"
+              [style]="{'background': 'rgba(255,255,255,0.05)', 'font-size': '0.875rem'}"></p-button>
           </div>
-          <div class="hero-stats mt-6 flex gap-5">
-            <div class="stat-item">
-              <span class="stat-value">15k+</span>
-              <span class="stat-label">Cars Tinted</span>
+
+          <div
+            class="hero-stats-card ct-glass w-full border-round-xl p-4 flex justify-content-around align-items-center relative overflow-hidden"
+            style="border-color: rgba(34, 211, 238, 0.3); background: rgba(15, 23, 42, 0.6);">
+            <div class="stat-item text-center">
+              <div class="stat-value text-2xl font-bold" style="color: var(--ct-accent-light);">15k+</div>
+              <div class="stat-label font-bold mt-1"
+                style="font-size: 0.65rem; color: var(--ct-gray-400); letter-spacing: 0.15em; text-transform: uppercase;">
+                Cars Tinted</div>
             </div>
-            <div class="stat-item">
-              <span class="stat-value">10yr</span>
-              <span class="stat-label">Warranty</span>
+            <div class="border-right-1 h-3rem" style="border-color: rgba(255,255,255,0.1);"></div>
+            <div class="stat-item text-center">
+              <div class="stat-value text-2xl font-bold" style="color: var(--ct-accent-light);">10yr</div>
+              <div class="stat-label font-bold mt-1"
+                style="font-size: 0.65rem; color: var(--ct-gray-400); letter-spacing: 0.15em; text-transform: uppercase;">
+                Warranty</div>
             </div>
-            <div class="stat-item">
-              <span class="stat-value">4.9/5</span>
-              <span class="stat-label">User Rating</span>
-            </div>
-          </div>
-        </div>
-        <div class="col-12 lg:col-5 hidden lg:block animate-fade-in">
-          <div class="hero-image-wrapper">
-            <!-- Placeholder for a high-quality car image or glassmorphism effect -->
-            <div class="glass-card p-4">
-              <div class="flex align-items-center gap-3 mb-4">
-                <div class="avatar bg-primary">JD</div>
-                <div>
-                  <div class="font-bold">Latest Booking</div>
-                  <div class="text-xs text-secondary">Ceramic Pro • 35% Tint</div>
-                </div>
+            <div class="border-right-1 h-3rem" style="border-color: rgba(255,255,255,0.1);"></div>
+            <div class="stat-item text-center">
+              <div class="stat-value text-2xl font-bold flex align-items-center justify-content-center gap-2"
+                style="color: var(--ct-accent-light);">
+                4.9/5 <i class="pi pi-star-fill text-sm"></i>
               </div>
-              <div class="flex justify-content-between text-sm mb-2">
-                <span>UV Protection</span>
-                <span class="font-bold">99%</span>
-              </div>
-              <div class="progress-bar mb-3">
-                <div class="progress-fill" style="width: 99%"></div>
-              </div>
-              <div class="flex justify-content-between text-sm">
-                <span>Heat Rejection</span>
-                <span class="font-bold">85%</span>
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width: 85%"></div>
-              </div>
+              <div class="stat-label font-bold mt-1"
+                style="font-size: 0.65rem; color: var(--ct-gray-400); letter-spacing: 0.15em; text-transform: uppercase;">
+                Google Rating</div>
             </div>
           </div>
+
         </div>
       </div>
     </div>
   </section>
 
   <!-- Services Section -->
-  <section id="services" class="ct-section services-section bg-white">
+  <section id="services" class="ct-section services-section dark-section">
     <div class="ct-container">
       <div class="section-header text-center mb-8">
-        <h2 class="section-title">Our Tinting <span class="text-primary">Packages</span></h2>
+        <h2 class="section-title text-white">Our Tinting Packages</h2>
         <p class="section-subtitle">Choose the perfect protection for your vehicle</p>
       </div>
 
       <div class="grid">
         <div class="col-12 md:col-4 p-3" *ngFor="let service of services">
-          <div class="service-card animate-fade-in-up">
+          <div class="service-card ct-glass animate-fade-in-up">
             <div class="service-icon">
               <i [class]="service.icon"></i>
             </div>
-            <h3 class="service-name">{{ service.name }}</h3>
+            <h3 class="service-name text-white">{{ service.name }}</h3>
             <p class="service-desc">{{ service.description }}</p>
             <div class="service-meta">
-              <div class="meta-item"><i class="pi pi-clock"></i> {{ service.duration }}</div>
+              <div class="meta-item"><i class="pi pi-clock mr-1"></i> {{ service.duration }}</div>
               <div class="meta-item service-price">Starts at <span class="font-bold">₱{{ service.price | number:'1.0-0'
                   }}</span></div>
             </div>
-            <p-button label="Select Package" [outlined]="true" styleClass="w-full mt-4"></p-button>
           </div>
         </div>
       </div>
@@ -91,24 +91,24 @@
   </section>
 
   <!-- How It Works -->
-  <section class="ct-section how-section bg-gray-50">
+  <section class="ct-section how-section dark-section divider-top">
     <div class="ct-container text-center">
       <div class="section-header mb-8">
-        <h2 class="section-title">How It <span class="text-primary">Works</span></h2>
+        <h2 class="section-title text-white">How It Works</h2>
         <p class="section-subtitle">A seamless experience from booking to pickup</p>
       </div>
 
-      <div class="grid">
-        <div class="col-12 md:col-3" *ngFor="let step of howItWorks; let i = index">
-          <div class="step-item animate-fade-in-up" [style.animation-delay]="i * 0.1 + 's'">
-            <div class="step-icon-wrapper">
-              <span class="step-number">{{ i + 1 }}</span>
-              <div class="step-icon">
-                <i [class]="step.icon"></i>
+      <div class="steps-container">
+        <div class="step-connector"></div>
+        <div class="grid">
+          <div class="col-12 md:col-3 z-2 relative" *ngFor="let step of howItWorks; let i = index">
+            <div class="step-item animate-fade-in-up" [style.animation-delay]="i * 0.1 + 's'">
+              <div class="text-8xl font-bold text-white opacity-80" style="line-height: 80px; margin-bottom: 1.5rem;">
+                {{ i + 1 }}
               </div>
+              <h4 class="step-title font-bold mt-3 mb-2 text-white">{{ step.title }}</h4>
+              <p class="step-desc text-sm text-gray-400">{{ step.desc }}</p>
             </div>
-            <h4 class="step-title font-bold mt-3 mb-2">{{ step.title }}</h4>
-            <p class="step-desc text-sm text-secondary">{{ step.desc }}</p>
           </div>
         </div>
       </div>
@@ -116,18 +116,18 @@
   </section>
 
   <!-- Vehicle Types Section -->
-  <section class="ct-section vehicle-section bg-white">
+  <section class="ct-section vehicle-section dark-section divider-top">
     <div class="ct-container">
       <div class="section-header text-center mb-6">
-        <h2 class="section-title">Pricing for <span class="text-primary">Every Vehicle</span></h2>
+        <h2 class="section-title text-white">Pricing for Every Vehicle</h2>
         <p class="section-subtitle">Fair pricing based on your car's size and complexity</p>
       </div>
       <div class="grid justify-content-center">
         <div class="col-6 md:col-3 p-3 text-center" *ngFor="let type of vehicleTypes">
-          <div class="vehicle-type-card p-4 border-round-xl border-1 border-200">
-            <i [class]="type.icon" style="font-size: 2.5rem; color: var(--ct-primary)" class="mb-3"></i>
-            <div class="font-bold">{{ type.name }}</div>
-            <div class="text-xs text-secondary mt-1">Base x {{ type.multiplier }}</div>
+          <div class="vehicle-type-card ct-glass p-4 border-round-xl">
+            <i [class]="type.icon" style="font-size: 2.5rem; color: var(--ct-accent)" class="mb-3"></i>
+            <div class="font-bold text-white">{{ type.name }}</div>
+            <div class="text-xs text-gray-500 mt-1">Base x {{ type.multiplier }}</div>
           </div>
         </div>
       </div>
@@ -135,11 +135,11 @@
   </section>
 
   <!-- Testimonials Section -->
-  <section class="ct-section testimonial-section bg-gray-900 text-white">
+  <section class="ct-section testimonial-section dark-section divider-top">
     <div class="ct-container">
       <div class="section-header text-center mb-8">
-        <h2 class="section-title text-white">What Our <span class="ct-gradient-text">Customers Say</span></h2>
-        <p class="section-subtitle text-gray-400">Trusted by over 15,000 car owners</p>
+        <h2 class="section-title text-white">What Our Customers Say</h2>
+        <p class="section-subtitle">Trusted by over 15,000 car owners</p>
       </div>
 
       <div class="grid">
@@ -148,12 +148,12 @@
             <div class="flex gap-1 text-yellow-400 mb-3">
               <i class="pi pi-star-fill text-xs" *ngFor="let s of [1,2,3,4,5]"></i>
             </div>
-            <p class="testimonial-text italic text-gray-200 mb-4 font-light">"{{ t.comment }}"</p>
+            <p class="testimonial-text italic text-gray-300 mb-4 font-light">"{{ t.comment }}"</p>
             <div class="testimonial-author flex align-items-center gap-3">
               <div class="avatar-sm bg-primary-light">{{ t.name.charAt(0) }}</div>
               <div>
-                <div class="text-sm font-bold">{{ t.name }}</div>
-                <div class="text-xs text-gray-500">{{ t.car }}</div>
+                <div class="text-sm font-bold text-white">{{ t.name }}</div>
+                <div class="text-xs text-gray-500">{{ t.location }} • {{ t.car }}</div>
               </div>
             </div>
           </div>
@@ -169,10 +169,10 @@
         <div class="col-12 md:col-4">
           <div class="footer-brand mb-4">
             <i class="pi pi-shield ct-gradient-text mr-2" style="font-size: 1.5rem"></i>
-            <span class="text-xl font-bold text-white">CarTint Pro</span>
+            <span class="text-xl font-bold text-white">Ceramic Grade</span>
           </div>
-          <p class="text-gray-500 text-sm max-w-15rem mb-4">Premium car tinting services since 2015. Quality films,
-            expert technicians, and unmatched customer service.</p>
+          <p class="text-gray-500 text-sm max-w-15rem mb-4">Delivering premium, precision-cut ceramic window tinting
+            excellence since 2015.</p>
           <div class="social-links flex gap-3">
             <a href="#" class="social-icon"><i class="pi pi-facebook"></i></a>
             <a href="#" class="social-icon"><i class="pi pi-instagram"></i></a>
@@ -191,26 +191,29 @@
         <div class="col-12 md:col-2">
           <h5 class="text-white font-bold mb-4">Quick Links</h5>
           <ul class="list-none p-0 footer-links">
-            <li class="mb-2"><a href="#">Book Now</a></li>
+            <li class="mb-2"><a href="/book">Book Now</a></li>
             <li class="mb-2"><a href="#">How it Works</a></li>
-            <li class="mb-2"><a href="#">Admin Portal</a></li>
+            <li class="mb-2"><a href="/public">Admin Portal</a></li>
             <li class="mb-2"><a href="#">Privacy Policy</a></li>
           </ul>
         </div>
         <div class="col-12 md:col-4">
           <h5 class="text-white font-bold mb-4">Contact Us</h5>
           <ul class="list-none p-0 text-gray-500 text-sm">
-            <li class="mb-3 flex align-items-center"><i class="pi pi-map-marker mr-3 text-primary"></i> 123 Shine Ave,
+            <li class="mb-3 flex align-items-center"><i class="pi pi-map-marker mr-3"
+                style="color: var(--ct-accent);"></i> 123 Shine Ave,
               Metro Manila, PH</li>
-            <li class="mb-3 flex align-items-center"><i class="pi pi-phone mr-3 text-primary"></i> +63 912 345 6789</li>
-            <li class="mb-3 flex align-items-center"><i class="pi pi-envelope mr-3 text-primary"></i>
-              contactcartintpro.com</li>
+            <li class="mb-3 flex align-items-center"><i class="pi pi-phone mr-3" style="color: var(--ct-accent);"></i>
+              +63 912 345 6789</li>
+            <li class="mb-3 flex align-items-center"><i class="pi pi-envelope mr-3"
+                style="color: var(--ct-accent);"></i>
+              contact&#64;ceramicgrade.com</li>
           </ul>
         </div>
       </div>
       <div
         class="footer-bottom border-top-1 border-white-alpha-10 pt-4 flex justify-content-between align-items-center flex-wrap">
-        <p class="text-xs text-gray-600">© 2026 CarTint Pro Solutions. All rights reserved.</p>
+        <p class="text-xs text-gray-600">© 2026 Ceramic Grade. All rights reserved.</p>
       </div>
     </div>
   </footer>

@@ -1,46 +1,46 @@
 ::ng-deep {
   .ct-confirm-dialog {
-    border-radius: 16px !important;
+    border-radius: var(--ct-radius-lg) !important;
     overflow: hidden !important;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: var(--ct-shadow-xl) !important;
+    border: 1px solid var(--ct-gray-200) !important;
 
     .p-dialog-header {
-      background: #f8fafc !important;
+      background: var(--ct-gray-50) !important;
       padding: 1.5rem !important;
-      border-bottom: 1px solid #f1f5f9 !important;
+      border-bottom: 1px solid var(--ct-gray-100) !important;
 
       .p-dialog-title {
         font-weight: 700 !important;
-        color: #0f172a !important;
+        color: var(--ct-gray-900) !important;
       }
     }
 
     .p-dialog-content {
       padding: 2rem 1.5rem !important;
       font-size: 1rem !important;
-      color: #64748b !important;
+      color: var(--ct-gray-500) !important;
 
       .p-confirm-dialog-icon {
-        color: #f59e0b !important;
+        color: var(--ct-warning) !important;
         font-size: 2rem !important;
         margin-right: 1.25rem !important;
       }
     }
 
     .p-dialog-footer {
-      background: #f8fafc !important;
+      background: var(--ct-gray-50) !important;
       padding: 1rem 1.5rem !important;
-      border-top: 1px solid #f1f5f9 !important;
+      border-top: 1px solid var(--ct-gray-100) !important;
 
       button {
-        border-radius: 8px !important;
+        border-radius: var(--ct-radius-sm) !important;
         padding: 0.5rem 1.25rem !important;
         font-weight: 600 !important;
       }
       
       .p-confirm-dialog-reject {
-        color: #64748b !important;
+        color: var(--ct-gray-500) !important;
       }
     }
   }

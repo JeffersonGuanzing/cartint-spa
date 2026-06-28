@@ -19,6 +19,11 @@ export const GET_ALL_VEHICLE = gql`
           price_multiplier
           created_at
         }
+        customer {
+          guid
+          first_name
+          last_name
+        }
     }
   }
 `;
@@ -27,8 +32,8 @@ export const GET_VEHICLE_PAGINATED = gql`
   query VehiclePaginated(
     $skip: Int
     $take: Int
-    $where: VehicleFilterInput
-    $order: [VehicleSortInput!]
+    $where: vehiclesFilterInput
+    $order: [vehiclesSortInput!]
   ) {
     vehiclePaginated(
       skip: $skip
@@ -54,13 +59,18 @@ export const GET_VEHICLE_PAGINATED = gql`
           price_multiplier
           created_at
         }
+        customer {
+          guid
+          first_name
+          last_name
+        }
       }
     }
   }
 `;
 
 export const GET_VEHICLE_SINGLE = gql`
-  query VehicleSingle($where: vehicleFilterInput!) {
+  query VehicleSingle($where: vehiclesFilterInput!) {
      vehicleSingle(where: $where) {
       guid
       customer_id
@@ -77,6 +87,11 @@ export const GET_VEHICLE_SINGLE = gql`
         type_name
         price_multiplier
         created_at
+      }
+      customer {
+        guid
+        first_name
+        last_name
       }
     }
   }

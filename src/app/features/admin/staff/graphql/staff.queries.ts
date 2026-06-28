@@ -28,8 +28,8 @@ export const GET_STAFF_PAGINATED = gql`
   query EmployeePaginated(
     $skip: Int
     $take: Int
-    $where: EmployeeFilterInput
-    $order: [EmployeeSortInput!]
+    $where: employeesFilterInput
+    $order: [employeesSortInput!]
   ) {
     employeePaginated(
       skip: $skip

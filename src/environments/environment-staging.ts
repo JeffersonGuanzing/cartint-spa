@@ -11,4 +11,4 @@ export const environment: any = {
     CLIENT_ID: 'cartint'
   },
   DEV: true,
-};
+}; 

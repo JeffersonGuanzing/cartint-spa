@@ -8,16 +8,8 @@ import { ServicesApi } from './services.api';
 import { CrudModalService } from '../../../shared/components/crud-modal/crud-modal.service';
 import { Validators } from '@angular/forms';
 import { map } from 'rxjs';
-import { Service_Categories, Service_Type } from '../../../graphql/graphql';
+import { Service_Categories, Service_Type, Services, SortEnumType } from '../../../graphql/graphql';
 import { v4 as uuidv4 } from 'uuid';
-
-interface ServiceVM {
-  guid: string;
-  name: string;
-  category: string;
-  base_price: string;
-  estimated_duration: number;
-}
 
 @Component({
   selector: 'app-services-list',
@@ -28,9 +20,12 @@ interface ServiceVM {
 })
 export class ServicesListComponent implements OnInit {
 
-  services: ServiceVM[] = [];
+  services: Services[] = [];
   serviceCategories: Service_Categories[] = [];
   serviceTypes: Service_Type[] = [];
+
+  skip = 0;
+  take = 50;
 
   constructor(
     private _servicesApi: ServicesApi,
@@ -50,7 +45,7 @@ export class ServicesListComponent implements OnInit {
 
   columns: ColumnDef[] = [
     { field: 'name', header: 'Service Name', sortable: true },
-    { field: 'category', header: 'Category', sortable: true },
+    { field: 'category.name', header: 'Category', sortable: true },
     { field: 'base_price', header: 'Base Price', type: 'currency', sortable: true },
     { field: 'estimated_duration', header: 'Duration (min)' },
   ];
@@ -162,8 +157,13 @@ export class ServicesListComponent implements OnInit {
   }
 
   getServices() {
-    this._servicesApi.getAllServices().subscribe(res => {
-      this.services = res;
+    this._servicesApi.getPaginatedServices(
+      this.skip,
+      this.take,
+      undefined,
+      [{ created_at: SortEnumType.Desc }]
+    ).subscribe((res: any) => {
+      this.services = res.data?.servicesPaginated?.items || [];
     });
   }
 

@@ -7,7 +7,7 @@ import { ColumnDef, ActionDef, Breadcrumb, RowActionEvent } from '../../../share
 import { v4 as uuidv4 } from 'uuid';
 import { CrudModalService } from '../../../shared/components/crud-modal/crud-modal.service';
 import { StaffApi } from './staff.api';
-import { Employees, Role } from '../../../graphql/graphql';
+import { Employees, Role, SortEnumType } from '../../../graphql/graphql';
 import { Validators } from '@angular/forms';
 import { map } from 'rxjs';
 
@@ -22,6 +22,9 @@ export class StaffListComponent implements OnInit {
 
   employees: Employees[] = [];
   roles: Role[] = [];
+
+  skip = 0;
+  take = 50;
 
   constructor(
     private _staffApi: StaffApi,
@@ -39,10 +42,12 @@ export class StaffListComponent implements OnInit {
   ];
 
   columns: ColumnDef[] = [
-    { field: 'full_name', header: 'Name', sortable: true },
+    { field: 'first_name', header: 'First Name', sortable: true },
+    { field: 'last_name', header: 'Last Name', sortable: true },
     { field: 'email', header: 'Email' },
-    { field: 'role', header: 'Role', sortable: true },
+    { field: 'phone', header: 'Phone Number' },
     { field: 'hire_date', header: 'Hire Date', type: 'date' },
+    { field: 'role.name', header: 'Role', sortable: true },
     { field: 'is_active', header: 'Active', type: 'boolean' }
   ];
 
@@ -118,10 +123,12 @@ export class StaffListComponent implements OnInit {
       fields: this.getStaffFields(),
       submitFn: (data) => {
         const payload = { ...data, guid: uuidv4() };
+
         if (payload.hire_date) {
           const d = new Date(payload.hire_date);
           payload.hire_date = `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}-${('0' + d.getDate()).slice(-2)}`;
         }
+
         return this._staffApi.addStaff(payload);
       },
       onSuccess: () => this.getStaff(),
@@ -140,7 +147,10 @@ export class StaffListComponent implements OnInit {
         loader: () =>
           this._staffApi
             .getStaffSingle({ guid: { eq: data.guid } })
-            .pipe(map(({ data: res }: any) => res.employeeSingle)),
+            .pipe(map(({ data: res }: any) => ({
+              ...res.employeeSingle,
+              hire_date: res.employeeSingle?.hire_date ? new Date(res.employeeSingle.hire_date) : null
+            }))),
       });
     }
 
@@ -152,7 +162,10 @@ export class StaffListComponent implements OnInit {
         loader: () =>
           this._staffApi
             .getStaffSingle({ guid: { eq: data.guid } })
-            .pipe(map(({ data: res }: any) => res.employeeSingle)),
+            .pipe(map(({ data: res }: any) => ({
+              ...res.employeeSingle,
+              hire_date: res.employeeSingle?.hire_date ? new Date(res.employeeSingle.hire_date) : null
+            }))),
         submitFn: (formData) => {
           const payload = { ...formData, guid: data.guid };
           if (payload.hire_date) {
@@ -167,8 +180,16 @@ export class StaffListComponent implements OnInit {
   }
 
   getStaff() {
-    this._staffApi.getAllStaff().subscribe(res => {
-      this.employees = res;
+    this._staffApi.getPaginatedStaff(
+      this.skip,
+      this.take,
+      undefined,
+      [{ created_at: SortEnumType.Desc }]
+    ).subscribe((res: any) => {
+      this.employees = (res.data?.employeePaginated?.items || []).map((emp: any) => ({
+        ...emp,
+        hire_date: emp.hire_date ? new Date(emp.hire_date) : null
+      }));
     });
   }
 
