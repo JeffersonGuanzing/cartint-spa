@@ -32,6 +32,7 @@
 
     .close-btn {
       color: var(--ct-gray-400);
+
       &:hover {
         color: white;
       }
@@ -58,8 +59,15 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Shared Step Styles */
@@ -183,9 +191,19 @@
       letter-spacing: 0.05em;
       background: rgba(255, 255, 255, 0.1);
 
-      &.performance { background: rgba(34, 211, 238, 0.15); color: var(--ct-accent-light); }
-      &.entry { color: var(--ct-gray-300); }
-      &.safety { color: var(--ct-success); background: rgba(34, 197, 94, 0.1); }
+      &.performance {
+        background: rgba(34, 211, 238, 0.15);
+        color: var(--ct-accent-light);
+      }
+
+      &.entry {
+        color: var(--ct-gray-300);
+      }
+
+      &.safety {
+        color: var(--ct-success);
+        background: rgba(34, 197, 94, 0.1);
+      }
     }
 
     i {
@@ -242,6 +260,7 @@
         font-size: 0.75rem;
         color: var(--ct-gray-400);
       }
+
       .price {
         font-size: 1.25rem;
         font-weight: 700;
@@ -255,6 +274,20 @@
       font-size: 0.75rem;
       color: var(--ct-gray-400);
     }
+  }
+}
+
+/* Shared progress bar */
+.progress-bar {
+  height: 4px;
+  background: var(--ct-gray-800);
+  border-radius: 2px;
+  overflow: hidden;
+
+  .progress-fill {
+    height: 100%;
+    background: var(--ct-gradient-primary);
+    transition: width 0.5s ease;
   }
 }
 
@@ -284,22 +317,10 @@
         color: var(--ct-gray-300);
         letter-spacing: 0.05em;
       }
+
       .metric-value {
         color: var(--ct-accent-light);
         font-weight: 600;
-      }
-    }
-
-    .progress-bar {
-      height: 4px;
-      background: var(--ct-gray-800);
-      border-radius: 2px;
-      overflow: hidden;
-
-      .progress-fill {
-        height: 100%;
-        background: var(--ct-gradient-primary);
-        transition: width 0.5s ease;
       }
     }
   }
@@ -327,18 +348,16 @@
   display: grid;
   grid-template-columns: 1fr 350px;
   gap: 2rem;
-  margin-bottom: 6rem; /* Space for sticky footer */
+  margin-bottom: 6rem;
 
   @media (max-width: 992px) {
     grid-template-columns: 1fr;
   }
 }
 
-.form-col {
-  .sub-title {
-    font-size: 1.1rem;
-    margin: 0 0 1rem 0;
-  }
+.form-col .sub-title {
+  font-size: 1.1rem;
+  margin: 0 0 1rem 0;
 }
 
 .vehicle-types-grid {
@@ -383,7 +402,8 @@
     border-color: var(--ct-accent);
     background: rgba(34, 211, 238, 0.05);
 
-    i, span {
+    i,
+    span {
       color: var(--ct-accent-light);
     }
   }
@@ -397,8 +417,13 @@
     flex-direction: column;
   }
 
-  .flex-1 { flex: 1; }
-  .flex-2 { flex: 2; }
+  .flex-1 {
+    flex: 1;
+  }
+
+  .flex-2 {
+    flex: 2;
+  }
 }
 
 .form-group {
@@ -412,7 +437,9 @@
   }
 
   ::ng-deep {
-    .p-inputtext, .p-dropdown {
+
+    .p-inputtext,
+    .p-dropdown {
       width: 100%;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -420,22 +447,25 @@
       border-radius: var(--ct-radius-sm);
       padding: 0.75rem 1rem;
 
-      &:focus, &.p-focus {
+      &:focus,
+      &.p-focus {
         border-color: var(--ct-accent);
         box-shadow: 0 0 0 1px var(--ct-accent);
       }
     }
-    
+
     .p-dropdown-panel {
       background: var(--ct-gray-800);
       border: 1px solid var(--ct-gray-700);
-      
+
       .p-dropdown-item {
         color: var(--ct-gray-200);
+
         &:not(.p-highlight):not(.p-disabled):hover {
           background: rgba(255, 255, 255, 0.1);
           color: white;
         }
+
         &.p-highlight {
           background: rgba(34, 211, 238, 0.15);
           color: var(--ct-accent-light);
@@ -490,17 +520,9 @@
         }
       }
 
-      .progress-bar {
-        height: 4px;
-        background: var(--ct-gray-800);
-        border-radius: 2px;
-        overflow: hidden;
-
-        .progress-fill {
-          height: 100%;
-          background: var(--ct-accent);
-          transition: width 0.3s ease;
-        }
+      .progress-bar .progress-fill {
+        background: var(--ct-accent);
+        transition: width 0.3s ease;
       }
     }
   }
@@ -584,6 +606,7 @@
       font-size: 0.75rem;
       color: var(--ct-gray-400);
     }
+
     .total {
       font-size: 1.5rem;
       font-weight: 700;
@@ -595,11 +618,9 @@
 .stepper {
   display: flex;
   justify-content: center;
-  margin-bottom: 3rem;
+  margin: 0 auto 3rem;
   position: relative;
   max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
 
   .step-node {
     display: flex;
@@ -622,7 +643,9 @@
       transition: all 0.3s ease;
       cursor: pointer;
 
-      i { font-size: 1rem; }
+      i {
+        font-size: 1rem;
+      }
     }
 
     .step-label {
@@ -649,6 +672,7 @@
         border-color: var(--ct-accent);
         color: var(--ct-accent);
       }
+
       .step-label {
         color: var(--ct-accent-light);
       }
@@ -660,6 +684,7 @@
         border-color: var(--ct-accent);
         color: var(--ct-gray-900);
       }
+
       .step-line {
         background: var(--ct-accent);
       }
@@ -678,7 +703,8 @@
   }
 }
 
-.calendar-panel, .slots-panel {
+.calendar-panel,
+.slots-panel {
   padding: 1.5rem;
   border-radius: var(--ct-radius-lg);
 }
@@ -706,7 +732,7 @@
       color: var(--ct-gray-400);
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      
+
       &:hover {
         background: rgba(255, 255, 255, 0.1);
         color: white;
@@ -906,6 +932,7 @@
         letter-spacing: 0.05em;
         color: var(--ct-gray-500);
       }
+
       .val {
         font-size: 1.25rem;
         font-weight: 700;
@@ -954,6 +981,8 @@
     margin: 0 0 0.5rem 0;
   }
 
+
+
   .success-desc {
     color: var(--ct-gray-400);
     font-size: 0.875rem;
@@ -976,6 +1005,7 @@
       font-size: 0.65rem;
       color: var(--ct-gray-400);
     }
+
     .ref {
       font-size: 1.25rem;
       font-weight: 700;
@@ -1006,6 +1036,7 @@
       .label {
         color: var(--ct-gray-400);
       }
+
       .val {
         font-weight: 600;
         color: white;
@@ -1015,6 +1046,7 @@
 
   .action-btns {
     width: 100%;
+
     ::ng-deep button {
       width: 100%;
     }
@@ -1043,12 +1075,15 @@
   .links {
     display: flex;
     gap: 1.5rem;
-    
+
     a {
       color: var(--ct-gray-400);
       font-size: 0.875rem;
       cursor: pointer;
-      &:hover { color: white; }
+
+      &:hover {
+        color: white;
+      }
     }
   }
 
@@ -1059,22 +1094,20 @@
 }
 
 /* Shared Buttons */
-::ng-deep {
-  .p-button-accent {
-    background: var(--ct-accent) !important;
-    border-color: var(--ct-accent) !important;
-    color: var(--ct-gray-900) !important;
-    font-weight: 600 !important;
+::ng-deep .p-button-accent {
+  background: var(--ct-accent) !important;
+  border-color: var(--ct-accent) !important;
+  color: var(--ct-gray-900) !important;
+  font-weight: 600 !important;
 
-    &:not(:disabled):hover {
-      background: var(--ct-accent-light) !important;
-      border-color: var(--ct-accent-light) !important;
-    }
+  &:not(:disabled):hover {
+    background: var(--ct-accent-light) !important;
+    border-color: var(--ct-accent-light) !important;
+  }
 
-    &:disabled {
-      background: rgba(255, 255, 255, 0.1) !important;
-      border-color: transparent !important;
-      color: var(--ct-gray-500) !important;
-    }
+  &:disabled {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: transparent !important;
+    color: var(--ct-gray-500) !important;
   }
 }
