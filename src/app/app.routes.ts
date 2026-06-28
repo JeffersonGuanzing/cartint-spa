@@ -11,10 +11,21 @@ import { roleGuard } from './core/auth/auth.guard';
 import { publicGuard } from './core/auth/public.guard';
 
 export const routes: Routes = [
+  { path: '', redirectTo: 'public', pathMatch: 'full' },
   {
     path: 'public',
     canActivate: [publicGuard],
     component: LandingComponent
+  },
+  {
+    path: 'register',
+    canActivate: [publicGuard],
+    loadComponent: () => import('./features/auth/customer-register/customer-register.component').then(m => m.CustomerRegisterComponent)
+  },
+  {
+    path: 'book',
+    canActivate: [publicGuard],
+    loadComponent: () => import('./features/booking/customer-booking.component').then(m => m.CustomerBookingComponent)
   },
   {
     path: 'admin',
@@ -28,5 +39,5 @@ export const routes: Routes = [
       { path: 'staff', component: StaffListComponent },
     ]
   },
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: 'public' }
 ];

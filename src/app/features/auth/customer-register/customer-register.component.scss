@@ -1,0 +1,244 @@
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  background-color: var(--ct-gray-50);
+}
+
+.split-layout {
+  display: flex;
+  width: 100%;
+
+  @media (max-width: 991px) {
+    flex-direction: column;
+  }
+}
+
+.hero-section {
+  flex: 1;
+  position: relative;
+  background-image: url('../../../../assets/images/ceramic_grade_car.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  padding: 4rem;
+  min-height: 300px;
+
+  @media (max-width: 991px) {
+    flex: none;
+    height: 40vh;
+    padding: 2rem;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to right, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.3));
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: white;
+
+    h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      font-weight: 600;
+    }
+  }
+
+  .hero-card {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: var(--ct-radius-lg);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    max-width: 500px;
+
+    .icon-wrapper {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 50%;
+      background: var(--ct-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      i {
+        font-size: 1.5rem;
+        color: white;
+      }
+    }
+
+    .hero-card-content {
+      h4 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: white;
+      }
+
+      p {
+        font-size: 0.875rem;
+        opacity: 0.9;
+        margin: 0;
+        line-height: 1.5;
+        color: #e2e8f0;
+      }
+    }
+  }
+}
+
+.form-section {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  background: var(--ct-gray-900);
+
+  @media (max-width: 991px) {
+    padding: 2rem 1.5rem;
+  }
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 480px;
+
+  .form-header {
+    margin-bottom: 2.5rem;
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      color: var(--ct-gray-300);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+  }
+}
+
+.register-form {
+  .field {
+    margin-bottom: 1.5rem;
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ct-gray-300);
+      margin-bottom: 0.5rem;
+    }
+
+    ::ng-deep .p-inputtext {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--ct-radius-md);
+      padding: 0.875rem 1rem;
+      transition: all var(--ct-transition-fast);
+      color: white;
+      font-size: 0.9375rem;
+
+      &:enabled:focus {
+        border-color: var(--ct-accent);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 0 1px var(--ct-accent);
+      }
+
+      &::placeholder {
+        color: var(--ct-gray-500);
+      }
+    }
+
+    ::ng-deep .p-input-icon-left {
+      position: relative;
+      display: block;
+      width: 100%;
+
+      > i {
+        position: absolute;
+        left: 0.875rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ct-gray-400);
+        z-index: 1;
+      }
+
+      > .p-inputtext {
+        padding-left: 2.75rem;
+      }
+    }
+
+    ::ng-deep .p-password {
+      .p-password-input {
+        padding-left: 1rem;
+      }
+
+      i {
+        color: var(--ct-gray-400);
+      }
+    }
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+
+    @media (max-width: 576px) {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  ::ng-deep .register-btn {
+    padding: 1rem 2rem !important;
+    font-size: 1rem;
+    background: var(--ct-accent) !important;
+    color: var(--ct-gray-900) !important;
+    border: none !important;
+    border-radius: var(--ct-radius-md);
+    transition: all var(--ct-transition-fast);
+
+    &:hover {
+      background: var(--ct-accent-dark) !important;
+      color: white !important;
+      transform: translateY(-1px);
+      box-shadow: var(--ct-shadow-md);
+    }
+  }
+
+}

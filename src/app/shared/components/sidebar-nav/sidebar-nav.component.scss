@@ -82,9 +82,8 @@
   }
 
   &.active {
-    background: var(--ct-primary);
-    color: white;
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    background: var(--ct-accent-dark);
+    color: var(--ct-gray-900);
 
     &::after {
       content: '';
@@ -92,9 +91,8 @@
       left: -18px;
       width: 4px;
       height: 24px;
-      background: var(--ct-primary);
+      background: var(--ct-accent-light);
       border-radius: 0 4px 4px 0;
-      box-shadow: 0 0 10px var(--ct-primary);
     }
   }
 
@@ -243,17 +241,17 @@
     }
 
     &.active {
-      background: rgba(99, 102, 241, 0.12);
+      background: rgba(34, 211, 238, 0.12);
       color: white;
       font-weight: 600;
-      border-color: rgba(99, 102, 241, 0.2);
+      border-color: rgba(34, 211, 238, 0.25);
 
       .item-label {
         color: white;
       }
 
       .item-icon {
-        color: var(--ct-primary-light);
+        color: var(--ct-accent-light);
       }
     }
   }
@@ -304,8 +302,7 @@
   height: 24px !important;
   background: rgba(255, 255, 255, 0.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: var(--ct-success) !important;
-  /* Match the "Pro" green */
+  color: var(--ct-gray-300) !important;
 
   &:hover {
     background: rgba(255, 255, 255, 0.1) !important;

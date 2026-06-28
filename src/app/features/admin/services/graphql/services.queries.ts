@@ -25,8 +25,8 @@ export const GET_SERVICES_PAGINATED = gql`
   query ServicesPaginated(
     $skip: Int
     $take: Int
-    $where: ServiceFilterInput
-    $order: [ServiceSortInput!]
+    $where: servicesFilterInput
+    $order: [servicesSortInput!]
   ) {
     servicesPaginated(
       skip: $skip
@@ -47,6 +47,10 @@ export const GET_SERVICES_PAGINATED = gql`
         _deleted
         created_at
         updated_at
+        category {
+          guid 
+          name
+        }
       }
     }
   }

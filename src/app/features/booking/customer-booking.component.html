@@ -1,0 +1,342 @@
+<div class="booking-container">
+  <!-- Header -->
+  <header class="booking-header">
+    <div class="header-content">
+      <div class="brand">Ceramic Grade</div>
+      <button pButton class="p-button-text p-button-secondary close-btn" icon="pi pi-times" routerLink="/public"></button>
+    </div>
+  </header>
+
+  <div class="wizard-layout">
+    <!-- Main Content Area -->
+    <main class="wizard-content">
+      <!-- Step 1: Select Service -->
+      <section *ngIf="currentStep() === 1" class="step-section">
+        <div class="step-header">
+          <h2 class="step-title ct-accent-text">Select Your Protection</h2>
+          <p class="step-desc">Precision-engineered films for climate control and long-term vehicle integrity. Choose the series that fits your performance needs.</p>
+        </div>
+
+        <div class="services-grid">
+          <div class="service-cards-col">
+            <div *ngFor="let pkg of servicePackages; let i = index" 
+                 class="service-card ct-glass"
+                 [class.selected]="selectedServiceIndex() === i"
+                 [class.popular]="pkg.tier === 'performance'"
+                 (click)="selectService(i)">
+              
+              <div *ngIf="pkg.tier === 'performance'" class="popular-badge">MOST POPULAR</div>
+              
+              <div class="card-header">
+                <span class="tier-label" [ngClass]="pkg.tier">{{ pkg.tier | uppercase }}</span>
+                <i class="pi" [ngClass]="{'pi-layer': pkg.tier === 'entry', 'pi-verified': pkg.tier === 'performance', 'pi-shield': pkg.tier === 'safety'}"></i>
+              </div>
+              
+              <h3 class="pkg-name">{{ pkg.service.name }}</h3>
+              <p class="pkg-desc">{{ pkg.service.description }}</p>
+              
+              <ul class="feature-list">
+                <li *ngFor="let feature of pkg.features">
+                  <i class="pi pi-check-circle"></i>
+                  <span>{{ feature }}</span>
+                </li>
+              </ul>
+              
+              <div class="card-footer">
+                <div class="price-info">
+                  <span class="label">Starting at</span>
+                  <span class="price">₱{{ pkg.service.base_price.toLocaleString() }}</span>
+                </div>
+                <div class="duration-info">
+                  <i class="pi pi-clock"></i>
+                  <span>{{ formatDuration(pkg.service.estimated_duration) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-panel ct-glass">
+            <div class="panel-header">
+              <i class="pi pi-chart-bar"></i>
+              <span>Performance Metrics</span>
+            </div>
+            
+            <div class="metrics-content">
+              <ng-container *ngIf="selectedService; else noService">
+                <div *ngFor="let metric of selectedService.metrics" class="metric-item">
+                  <div class="metric-header">
+                    <span class="metric-label">{{ metric.label | uppercase }}</span>
+                    <span class="metric-value">{{ metric.value }}</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="metric.percent"></div>
+                  </div>
+                </div>
+                
+                <div class="metric-quote" *ngIf="selectedService.tier === 'performance'">
+                  "The Ceramic Pro Series is recommended for luxury electric vehicles to maximize range by reducing HVAC load."
+                </div>
+              </ng-container>
+              
+              <ng-template #noService>
+                <div class="empty-state">
+                  <p>Select a package to view performance metrics.</p>
+                </div>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button pButton label="Continue to Vehicle Info" class="p-button-accent continue-btn" 
+                  [disabled]="!canProceed" (click)="nextStep()"></button>
+        </div>
+      </section>
+
+      <!-- Step 2: Vehicle Details -->
+      <section *ngIf="currentStep() === 2" class="step-section">
+        <div class="step-header split">
+          <h2 class="step-title">Vehicle Details</h2>
+          <span class="step-indicator">STEP 2 OF 4</span>
+        </div>
+        <div class="progress-line"><div class="fill" style="width: 50%"></div></div>
+
+        <div class="vehicle-layout">
+          <div class="form-col">
+            <h3 class="sub-title">Select Vehicle Type</h3>
+            
+            <div class="vehicle-types-grid">
+              <div *ngFor="let vt of vehicleTypes; let i = index" 
+                   class="vehicle-type-card ct-glass"
+                   [class.selected]="selectedVehicleTypeIndex() === i"
+                   (click)="selectVehicleType(i)">
+                <i [class]="vt.icon"></i>
+                <span>{{ vt.type_name | uppercase }}</span>
+              </div>
+            </div>
+
+            <div class="vehicle-form-row">
+              <div class="form-group flex-2">
+                <label>Make / Model</label>
+                <input pInputText type="text" [(ngModel)]="vehicleMake" placeholder="e.g. Porsche 911" class="ct-input" />
+              </div>
+              <div class="form-group flex-1">
+                <label>Year</label>
+                <p-dropdown [options]="yearOptions" [(ngModel)]="vehicleYear" placeholder="Select Year" styleClass="ct-dropdown"></p-dropdown>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-col">
+            <div class="multiplier-panel ct-glass">
+              <div class="panel-header">
+                <i class="pi pi-calculator"></i>
+                <span>Pricing Multiplier</span>
+              </div>
+              
+              <p class="panel-desc">Our precision pricing model factors in the total surface area and geometric complexity of your vehicle.</p>
+              
+              <div class="multiplier-bars">
+                <div class="m-item">
+                  <div class="m-header"><span>Surface Area</span><span class="m-val">{{ selectedVehicleType ? selectedVehicleType.price_multiplier + 'x Base' : '—' }}</span></div>
+                  <div class="progress-bar"><div class="progress-fill" [style.width.%]="selectedVehicleType ? Math.min(100, selectedVehicleType.price_multiplier * 50) : 0"></div></div>
+                </div>
+                <div class="m-item">
+                  <div class="m-header"><span>Curvature Index</span><span class="m-val">{{ selectedVehicleType ? ((selectedVehicleType.price_multiplier - 1) * 0.5 + 1).toFixed(2) + 'x Base' : '—' }}</span></div>
+                  <div class="progress-bar"><div class="progress-fill" [style.width.%]="selectedVehicleType ? Math.min(100, ((selectedVehicleType.price_multiplier - 1) * 0.5 + 1) * 50) : 0"></div></div>
+                </div>
+              </div>
+              
+              <div class="info-note">
+                <i class="pi pi-info-circle"></i>
+                <p>Final rates are calculated during the physical inspection to ensure the highest grade of ceramic bonding.</p>
+              </div>
+            </div>
+            
+            <div class="promo-image">
+              <div class="promo-overlay">
+                <span class="promo-text ct-accent-text">PRECISION DETAILING</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky-footer">
+          <div class="price-summary">
+            <span class="label">Est. Starting Total</span>
+            <span class="total ct-accent-text">{{ formattedTotal }}</span>
+          </div>
+          <button pButton label="Next: Pick Date &rarr;" class="p-button-accent continue-btn" 
+                  [disabled]="!canProceed" (click)="nextStep()"></button>
+        </div>
+      </section>
+
+      <!-- Step 3: Schedule -->
+      <section *ngIf="currentStep() === 3" class="step-section">
+        <div class="stepper">
+          <div *ngFor="let s of steps; let i = index" class="step-node" [class.active]="currentStep() >= i + 1" [class.completed]="currentStep() > i + 1">
+            <div class="step-circle" (click)="goToStep(i + 1)">
+              <i *ngIf="currentStep() <= i + 1" [class]="s.icon"></i>
+              <i *ngIf="currentStep() > i + 1" class="pi pi-check"></i>
+            </div>
+            <span class="step-label">{{ s.label }}</span>
+            <div *ngIf="i < steps.length - 1" class="step-line"></div>
+          </div>
+        </div>
+
+        <div class="schedule-layout">
+          <div class="calendar-panel ct-glass">
+            <div class="calendar-header">
+              <h3 class="month-title">{{ calendarTitle }}</h3>
+              <div class="nav-btns">
+                <button pButton icon="pi pi-angle-left" class="p-button-rounded p-button-text nav-btn" (click)="prevMonth()"></button>
+                <button pButton icon="pi pi-angle-right" class="p-button-rounded p-button-text nav-btn" (click)="nextMonth()"></button>
+              </div>
+            </div>
+            
+            <div class="calendar-grid">
+              <div class="weekday" *ngFor="let w of calendarWeekdays">{{ w }}</div>
+              <div *ngFor="let day of calendarDays" 
+                   class="day-cell"
+                   [class.current-month]="day.currentMonth"
+                   [class.past]="day.isPast"
+                   [class.selected]="isDaySelected(day.date)"
+                   [class.today]="day.isToday"
+                   (click)="selectDay(day)">
+                {{ day.day }}
+              </div>
+            </div>
+          </div>
+
+          <div class="slots-panel ct-glass">
+            <h3 class="panel-title">Available Slots</h3>
+            
+            <ng-container *ngIf="selectedDate(); else noDate">
+              <div class="slot-group">
+                <div class="group-header"><i class="pi pi-sun"></i> <span>MORNING</span></div>
+                <div class="slots-grid">
+                  <button *ngFor="let slot of morningSlots" pButton [label]="slot.time" 
+                          class="slot-btn" [class.selected]="selectedTimeSlot() === slot.time" 
+                          [disabled]="!slot.available" (click)="selectTime(slot)">
+                  </button>
+                </div>
+              </div>
+              
+              <div class="slot-group">
+                <div class="group-header"><i class="pi pi-sun"></i> <span>AFTERNOON</span></div>
+                <div class="slots-grid">
+                  <button *ngFor="let slot of afternoonSlots" pButton [label]="slot.time" 
+                          class="slot-btn" [class.selected]="selectedTimeSlot() === slot.time" 
+                          [disabled]="!slot.available" (click)="selectTime(slot)">
+                  </button>
+                </div>
+              </div>
+              
+              <div class="slot-group">
+                <div class="group-header"><i class="pi pi-moon"></i> <span>EVENING</span></div>
+                <div class="slots-grid">
+                  <button *ngFor="let slot of eveningSlots" pButton [label]="slot.time" 
+                          class="slot-btn" [class.selected]="selectedTimeSlot() === slot.time" 
+                          [disabled]="!slot.available" (click)="selectTime(slot)">
+                  </button>
+                </div>
+              </div>
+            </ng-container>
+            
+            <ng-template #noDate>
+              <div class="empty-state">
+                <p>Please select a date from the calendar to view available time slots.</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="summary-footer ct-glass">
+          <div class="summary-details">
+            <div class="summary-item">
+              <span class="label">SELECTED SERVICE</span>
+              <div class="val">
+                <i class="pi pi-shield"></i>
+                <span>{{ selectedServiceName }}</span>
+              </div>
+            </div>
+            <div class="summary-item">
+              <span class="label">VEHICLE DETAILS</span>
+              <div class="val">
+                <i class="pi pi-car"></i>
+                <span>{{ selectedVehicleLabel }}</span>
+              </div>
+            </div>
+            <div class="summary-item">
+              <span class="label">DATE & TIME</span>
+              <div class="val">
+                <i class="pi pi-calendar"></i>
+                <span>{{ selectedDateTimeLabel }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="summary-action">
+            <div class="total-info">
+              <span class="label">TOTAL EST.</span>
+              <span class="val">{{ formattedTotal }}</span>
+            </div>
+            <button pButton label="Confirm Booking" class="p-button-accent confirm-btn" 
+                    [disabled]="!canProceed" (click)="confirmBooking()"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 4: Confirm -->
+      <section *ngIf="currentStep() === 4" class="step-section confirm-section">
+        <div class="success-card ct-glass">
+          <div class="icon-wrapper">
+            <i class="pi pi-check-circle"></i>
+          </div>
+          <h2 class="success-title">Booking Confirmed</h2>
+          <p class="success-desc">Your appointment has been successfully scheduled. We've sent a confirmation email with all the details.</p>
+          
+          <div class="ref-box">
+            <span class="label">REFERENCE NUMBER</span>
+            <span class="ref">CG-{{ Math.floor(Math.random() * 1000000).toString().padStart(6, '0') }}</span>
+          </div>
+          
+          <div class="details-list">
+            <div class="detail-row">
+              <span class="label">Service</span>
+              <span class="val">{{ selectedServiceName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Vehicle</span>
+              <span class="val">{{ selectedVehicleLabel }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Date & Time</span>
+              <span class="val">{{ selectedDateTimeLabel }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Estimated Total</span>
+              <span class="val ct-accent-text">{{ formattedTotal }}</span>
+            </div>
+          </div>
+          
+          <div class="action-btns">
+            <button pButton label="Back to Home" class="p-button-accent" routerLink="/public"></button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  
+  <footer class="booking-footer">
+    <div class="brand-footer ct-accent-text">Ceramic Grade</div>
+    <div class="links">
+      <a>Privacy Policy</a>
+      <a>Terms of Service</a>
+      <a>FAQ</a>
+      <a>Contact</a>
+    </div>
+    <div class="copyright">&copy; 2024 Ceramic Grade. Precision Protection.</div>
+  </footer>
+</div>

@@ -7,8 +7,10 @@ import { ColumnDef, ActionDef, Breadcrumb, RowActionEvent } from '../../../share
 import { v4 as uuidv4 } from 'uuid';
 import { CrudModalService } from '../../../shared/components/crud-modal/crud-modal.service';
 import { VehicleApi } from './vehicle.api';
+import { CustomerApi } from '../customers/customer.api';
 import { Validators } from '@angular/forms';
 import { map } from 'rxjs';
+import { SortEnumType } from '../../../graphql/graphql';
 
 @Component({
   selector: 'app-vehicles-list',
@@ -21,15 +23,21 @@ export class VehiclesListComponent implements OnInit {
 
   vehicles: any[] = [];
   vehicleTypes: any[] = [];
+  customers: any[] = [];
+
+  skip = 0;
+  take = 50;
 
   constructor(
     private _vehicleApi: VehicleApi,
+    private _customerApi: CustomerApi,
     private _crudModal: CrudModalService
   ) { }
 
   ngOnInit(): void {
     this.getVehicles();
     this.getVehicleTypes();
+    this.getCustomers();
   }
 
   breadcrumbs: Breadcrumb[] = [
@@ -38,6 +46,7 @@ export class VehiclesListComponent implements OnInit {
   ];
 
   columns: ColumnDef[] = [
+    { field: 'customer_name', header: 'Customer', sortable: true },
     { field: 'make', header: 'Make', sortable: true },
     { field: 'model', header: 'Model', sortable: true },
     { field: 'year', header: 'Year', sortable: true },
@@ -48,16 +57,20 @@ export class VehiclesListComponent implements OnInit {
 
   actions: ActionDef[] = [
     { label: 'Edit', icon: 'pi pi-pencil', severity: 'info' },
-    { label: 'View Owner', icon: 'pi pi-user', severity: 'secondary' }
+    { label: 'View', icon: 'pi pi-eye', severity: 'secondary' }
   ];
 
   private getVehicleFields(): any[] {
     return [
       {
         key: 'customer_id',
-        label: 'Customer ID',
-        type: 'text' as const,
+        label: 'Customer',
+        type: 'dropdown' as const,
         validators: [Validators.required],
+        options: this.customers.map(c => ({
+          label: `${c.first_name} ${c.last_name}`,
+          value: c.guid
+        })),
         colClass: 'col-12',
       },
       {
@@ -93,7 +106,7 @@ export class VehiclesListComponent implements OnInit {
         label: 'License Plate',
         type: 'text' as const,
         validators: [Validators.required],
-        colClass: 'col-12',
+        colClass: 'col-12 md:col-6',
       },
       {
         key: 'vehicle_type_id',
@@ -110,9 +123,6 @@ export class VehiclesListComponent implements OnInit {
   }
 
   onAdd(): void {
-    this.getVehicles();
-    this.getVehicleTypes();
-
     this._crudModal.open({
       mode: 'create',
       title: 'Add Vehicle',
@@ -128,7 +138,7 @@ export class VehiclesListComponent implements OnInit {
   onRowAction(event: RowActionEvent): void {
     const { action, data } = event;
 
-    if (action === 'View Owner') {
+    if (action === 'View') {
       this._crudModal.open({
         mode: 'read',
         title: 'Vehicle Details',
@@ -159,10 +169,16 @@ export class VehiclesListComponent implements OnInit {
   }
 
   getVehicles(): void {
-    this._vehicleApi.getAllVehicle().subscribe(res => {
-      this.vehicles = res.map((e: any) => ({
+    this._vehicleApi.getPaginatedVehicle(
+      this.skip,
+      this.take,
+      undefined,
+      [{ created_at: SortEnumType.Desc }]
+    ).subscribe((res: any) => {
+      this.vehicles = (res.data?.vehiclePaginated?.items || []).map((e: any) => ({
         ...e,
         type_name: e.vehicle_type?.type_name ?? 'N/A',
+        customer_name: e.customer ? `${e.customer.first_name} ${e.customer.last_name}` : 'Unknown Customer'
       }));
     });
   }
@@ -170,6 +186,12 @@ export class VehiclesListComponent implements OnInit {
   getVehicleTypes(): void {
     this._vehicleApi.getAllVehicleType().subscribe(res => {
       this.vehicleTypes = res;
+    });
+  }
+
+  getCustomers(): void {
+    this._customerApi.getAllCustomers().subscribe(res => {
+      this.customers = res;
     });
   }
 }

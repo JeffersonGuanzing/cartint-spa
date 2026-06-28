@@ -52,8 +52,8 @@ export class LandingComponent {
   ];
 
   testimonials = [
-    { name: 'John Doe', rating: 5, comment: 'Amazing service! The ceramic tint keeps my car so much cooler.', car: 'Toyota Camry' },
-    { name: 'Sarah Smith', rating: 5, comment: 'Professional staff and the finish is perfect. Highly recommend.', car: 'Honda CR-V' },
-    { name: 'Mike Johnson', rating: 4, comment: 'Great quality film. Booking system was super easy to use.', car: 'Ford Ranger' }
+    { name: 'Mateo Santos', location: 'Quezon City', rating: 5, comment: 'Sobrang ganda ng service! The ceramic tint keeps my car so much cooler in this Metro Manila heat.', car: 'Toyota Vios' },
+    { name: 'Isabella Reyes', location: 'Makati City', rating: 5, comment: 'Professional staff and the finish is flawless. Really worth the investment for the UV protection.', car: 'Mitsubishi Montero Sport' },
+    { name: 'Miguel Cruz', location: 'BGC, Taguig', rating: 4, comment: 'Great quality film. The online booking system was super easy to use and they finished on time.', car: 'Ford Ranger' }
   ];
 }

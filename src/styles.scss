@@ -127,6 +127,16 @@ img {
   height: auto;
 }
 
+/* Fix for Chrome autofill background in dark mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px var(--ct-gray-800) inset !important;
+  -webkit-text-fill-color: white !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 /* ============================================
    PrimeNG Theme Overrides
    ============================================ */
@@ -224,6 +234,10 @@ img {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+.ct-accent-text {
+  color: var(--ct-accent-light);
 }
 
 .ct-glass {

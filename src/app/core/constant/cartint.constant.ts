@@ -4,7 +4,9 @@ export const AUTH_MARKER = 'cartintAuthMarker';
 
 export const EXCLUDED_AUTH_PATTERNS = [
   /^\/public(\/.*)?$/, // Matches /public and all subpaths
-  /^\/other-public-route/
+  /^\/other-public-route/,
+  /^\/register/,
+  /^\/book/
 ];
 
 export const SYSTEM_ROLES = {

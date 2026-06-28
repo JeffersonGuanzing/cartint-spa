@@ -1,0 +1,78 @@
+<p-toast></p-toast>
+<div class="register-container">
+  <div class="split-layout">
+    <!-- Left Side: Hero Image and Text -->
+    <div class="hero-section">
+      <div class="hero-overlay"></div>
+      <div class="hero-content animate-fade-in-up">
+        <h1 class="text-white">Ceramic Grade</h1>
+        <p class="subtitle">PRECISION PROTECTION TECHNOLOGY</p>
+      </div>
+    </div>
+
+    <!-- Right Side: Registration Form -->
+    <div class="form-section">
+      <div class="form-wrapper animate-fade-in">
+        <div class="form-header">
+          <h2>Create Account</h2>
+          <p>Please fill in your details to create a new account.</p>
+        </div>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="firstName">First Name</label>
+              <span class="p-input-icon-left w-full">
+                <i class="pi pi-user"></i>
+                <input id="firstName" type="text" pInputText formControlName="firstName" class="w-full"
+                  placeholder="John" />
+              </span>
+            </div>
+            <div class="field">
+              <label for="lastName">Last Name</label>
+              <span class="p-input-icon-left w-full">
+                <i class="pi pi-user"></i>
+                <input id="lastName" type="text" pInputText formControlName="lastName" class="w-full"
+                  placeholder="Doe" />
+              </span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <span class="p-input-icon-left w-full">
+              <i class="pi pi-envelope"></i>
+              <input id="email" type="email" pInputText formControlName="email" class="w-full"
+                placeholder="john@example.com" />
+            </span>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <span class="p-input-icon-left w-full">
+              <i class="pi pi-phone"></i>
+              <input id="phone" type="text" pInputText formControlName="phone" class="w-full"
+                placeholder="+63 912 345 6789" />
+            </span>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <p-password id="password" formControlName="password" [toggleMask]="true" styleClass="w-full"
+              inputStyleClass="w-full" placeholder="••••••••"></p-password>
+          </div>
+
+          <p-button type="submit" label="Register Account" icon="pi pi-arrow-right" iconPos="right"
+            [loading]="isLoading" styleClass="register-btn shadow-glow mt-4">
+          </p-button>
+
+        </form>
+
+        <p class="login-link text-center mt-5" style="color: var(--ct-gray-300); font-size: 0.875rem;">
+          Already have an account? <a (click)="login()" style="color: var(--ct-primary); font-weight: 600; cursor: pointer;">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
