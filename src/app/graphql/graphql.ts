@@ -2527,17 +2527,3 @@ export type VehiclesSortInput = {
   vehicle_type_id?: InputMaybe<SortEnumType>;
   year?: InputMaybe<SortEnumType>;
 };
-
-export class TypedDocumentString<TResult, TVariables>
-  extends String
-{
-  private value: string;
-  public __meta__?: Record<string, any> | undefined;
-
-  constructor(value: string, __meta__?: Record<string, any> | undefined) {
-    super(value);
-    this.value = value;
-    this.__meta__ = __meta__;
-  }
-
-}
