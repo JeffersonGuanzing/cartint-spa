@@ -59,9 +59,6 @@ export class KeycloakAuthService implements OnDestroy {
         const isLoggedIn = this._keycloackAuthService.isLoggedIn();
         if (!isLoggedIn) {
           await this.login();
-        } else {
-            await this.router.navigate(['/admin']);
-
         }
       }
 
@@ -110,7 +107,15 @@ export class KeycloakAuthService implements OnDestroy {
     this.keycloackEventsSubscription = this._keycloackAuthService.keycloakEvents$.subscribe(async (event) => {
       if (event.type === KeycloakEventTypeLegacy.OnAuthSuccess || event.type === KeycloakEventTypeLegacy.OnAuthRefreshSuccess) {
         try {
-          await this.router.navigate(['/admin']);
+          // Redirect based on user role
+          if (this.hasRole('admin')) {
+            await this.router.navigate(['/admin']);
+          } else if (this.hasRole('customer')) {
+            await this.router.navigate(['/customer']);
+          } else {
+            await this.router.navigate(['/public']);
+          }
+
           const profile = await this._keycloackAuthService.loadUserProfile();
           this._profile.next(profile);
           this._authSucess.next(true);

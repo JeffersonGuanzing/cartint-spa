@@ -1,0 +1,41 @@
+<div class="admin-layout flex overflow-hidden">
+  <!-- Reusable Sidebar -->
+  <app-sidebar-nav
+    [menuItems]="menuItems"
+    [collapsed]="sidebarCollapsed"
+    [(mobileVisible)]="mobileSidebarVisible"
+    (toggleCollapse)="toggleSidebar()"
+  ></app-sidebar-nav>
+
+  <!-- Main Content Area -->
+  <main class="main-content flex-grow-1 flex flex-column overflow-hidden h-screen bg-gray-50">
+    <!-- Topbar -->
+    <!-- <header class="topbar h-4rem flex align-items-center justify-content-between px-4 bg-white border-bottom-1 border-gray-200">
+      <div class="flex align-items-center gap-3">
+        <p-button
+          icon="pi pi-bars"
+          [text]="true"
+          severity="secondary"
+          styleClass="lg:hidden"
+          (onClick)="showMobileSidebar()"
+        ></p-button>
+        <span class="text-sm text-gray-400 font-medium hidden md:inline">Current System: <span class="text-gray-900">v1.2.0-Alpha</span></span>
+      </div>
+
+      <div class="flex align-items-center gap-3">
+        <div class="flex align-items-center gap-2 p-2 hover:bg-gray-100 border-round cursor-pointer transition-colors">
+          <div class="avatar bg-primary-light" style="width: 32px; height: 32px">AD</div>
+          <span class="text-sm font-semibold text-gray-700 hidden sm:inline">Admin</span>
+          <i class="pi pi-chevron-down text-xs text-secondary ml-1"></i>
+        </div>
+      </div>
+    </header> -->
+
+    <!-- Scrollable Content -->
+    <div class="admin-view flex-grow-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+      <div class="ct-container-fluid max-w-full">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </main>
+</div>

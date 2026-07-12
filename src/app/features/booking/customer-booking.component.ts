@@ -1,24 +1,18 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import {
   Services,
-  Vehicle_Types,
-  BookingDtoInput,
-  BookingServicesDtoInput,
-  VehicleDtoInput
+  Vehicle_Types
 } from '../../graphql/graphql';
-
-interface ServicePackage {
-  service: Services;
-  tier: 'entry' | 'performance' | 'safety';
-  features: string[];
-  metrics: { label: string; value: string; percent: number }[];
-}
+import { ServicesApi } from '../admin/services/services.api';
+import { VehicleApi } from '../admin/vehicles/vehicle.api';
+import { BookingApi } from './booking.api';
+import { v4 as uuidv4 } from 'uuid';
 
 interface TimeSlot {
   time: string;
@@ -40,17 +34,36 @@ interface TimeSlot {
   templateUrl: './customer-booking.component.html',
   styleUrl: './customer-booking.component.scss'
 })
-export class CustomerBookingComponent {
+export class CustomerBookingComponent implements OnInit {
+
+  isSubmitting = signal<boolean>(false);
+
+  constructor(
+    private _servicesApi: ServicesApi,
+    private _vehicleTypes: VehicleApi,
+    private _bookingApi: BookingApi,
+    private router: Router
+  ) { }
+
+  ngOnInit(): void {
+    this.getServices();
+    this.getVehicleTypes();
+  }
+
   Math = Math;
   currentStep = signal<number>(1);
-  selectedServiceIndex = signal<number | null>(null);
-  selectedVehicleTypeIndex = signal<number | null>(null);
+
+  // Form Controls
+  selectedServiceIndex = signal<string | null>(null);
+  selectedVehicleTypeIndex = signal<string | null>(null);
   selectedDate = signal<Date | null>(null);
   selectedTimeSlot = signal<string | null>(null);
   vehicleMake = '';
   vehicleModel = '';
   vehicleYear: number | null = null;
   bookingNotes = '';
+  services: Services[] = [];
+  vehicleTypes1: Vehicle_Types[] = [];
 
   currentMonth = signal<Date>(new Date());
 
@@ -69,133 +82,6 @@ export class CustomerBookingComponent {
     }
   );
 
-  readonly servicePackages: ServicePackage[] = [
-    {
-      service: {
-        __typename: 'services',
-        guid: 'svc-001',
-        name: 'Carbon Tint Series',
-        description: 'Traditional heat-rejection with a sleek matte finish.',
-        base_price: 2500,
-        estimated_duration: 150,
-        _active: true,
-        _deleted: false,
-        booking_services: [],
-        created_at: null,
-        updated_at: null,
-        category: null,
-        category_id: null,
-        service_type: null,
-        service_type_id: null
-      },
-      tier: 'entry',
-      features: ['99% UV Protection', 'No Signal Interference', 'Color Stable'],
-      metrics: [
-        { label: 'Heat Rejection', value: '75%', percent: 75 },
-        { label: 'UV Protection', value: '99%', percent: 99 },
-        { label: 'Durability Grade', value: '5 Year', percent: 50 },
-        { label: 'Glare Reduction', value: '70%', percent: 70 }
-      ]
-    },
-    {
-      service: {
-        __typename: 'services',
-        guid: 'svc-002',
-        name: 'Ceramic Pro Series',
-        description: 'Maximum IR rejection and ultra-clarity for ultimate comfort.',
-        base_price: 4500,
-        estimated_duration: 210,
-        _active: true,
-        _deleted: false,
-        booking_services: [],
-        created_at: null,
-        updated_at: null,
-        category: null,
-        category_id: null,
-        service_type: null,
-        service_type_id: null
-      },
-      tier: 'performance',
-      features: ['95% Heat Rejection', 'Lifetime Durability', 'Enhanced Visibility'],
-      metrics: [
-        { label: 'Heat Rejection', value: '95%', percent: 95 },
-        { label: 'UV Protection', value: '99.9%', percent: 100 },
-        { label: 'Durability Grade', value: 'Lifetime', percent: 100 },
-        { label: 'Glare Reduction', value: '90%', percent: 90 }
-      ]
-    },
-    {
-      service: {
-        __typename: 'services',
-        guid: 'svc-003',
-        name: 'Security Film',
-        description: 'Reinforced impact protection against intrusion or breakage.',
-        base_price: 6000,
-        estimated_duration: 280,
-        _active: true,
-        _deleted: false,
-        booking_services: [],
-        created_at: null,
-        updated_at: null,
-        category: null,
-        category_id: null,
-        service_type: null,
-        service_type_id: null
-      },
-      tier: 'safety',
-      features: ['Shatter-Proof Barrier', 'Anti-Theft Grade', 'High Impact Defense'],
-      metrics: [
-        { label: 'Heat Rejection', value: '80%', percent: 80 },
-        { label: 'UV Protection', value: '99%', percent: 99 },
-        { label: 'Durability Grade', value: 'Lifetime', percent: 100 },
-        { label: 'Glare Reduction', value: '85%', percent: 85 }
-      ]
-    }
-  ];
-
-  readonly vehicleTypes: (Vehicle_Types & { icon: string })[] = [
-    {
-      __typename: 'vehicle_types',
-      guid: 'vt-001',
-      type_name: 'Sedan',
-      price_multiplier: 1.0,
-      booking_services: [],
-      vehicles: [],
-      created_at: null,
-      icon: 'pi pi-car'
-    },
-    {
-      __typename: 'vehicle_types',
-      guid: 'vt-002',
-      type_name: 'SUV',
-      price_multiplier: 1.2,
-      booking_services: [],
-      vehicles: [],
-      created_at: null,
-      icon: 'pi pi-truck'
-    },
-    {
-      __typename: 'vehicle_types',
-      guid: 'vt-003',
-      type_name: 'Truck',
-      price_multiplier: 1.3,
-      booking_services: [],
-      vehicles: [],
-      created_at: null,
-      icon: 'pi pi-car'
-    },
-    {
-      __typename: 'vehicle_types',
-      guid: 'vt-004',
-      type_name: 'Sport',
-      price_multiplier: 1.5,
-      booking_services: [],
-      vehicles: [],
-      created_at: null,
-      icon: 'pi pi-bolt'
-    }
-  ];
-
   readonly timeSlots: TimeSlot[] = [
     { time: '08:00 AM', period: 'morning', available: true },
     { time: '09:30 AM', period: 'morning', available: true },
@@ -208,14 +94,14 @@ export class CustomerBookingComponent {
     { time: '08:30 PM', period: 'evening', available: true }
   ];
 
-  get selectedService(): ServicePackage | null {
-    const idx = this.selectedServiceIndex();
-    return idx !== null ? this.servicePackages[idx] : null;
+  get selectedService(): Services | null {
+    const guid = this.selectedServiceIndex();
+    return guid !== null ? this.services.find(s => s.guid === guid) ?? null : null;
   }
 
-  get selectedVehicleType(): (Vehicle_Types & { icon: string }) | null {
-    const idx = this.selectedVehicleTypeIndex();
-    return idx !== null ? this.vehicleTypes[idx] : null;
+  get selectedVehicleType(): Vehicle_Types | null {
+    const guid = this.selectedVehicleTypeIndex();
+    return guid !== null ? this.vehicleTypes1.find(s => s.guid === guid) ?? null : null;
   }
 
   get estimatedTotal(): number {
@@ -223,7 +109,7 @@ export class CustomerBookingComponent {
     const vehicleType = this.selectedVehicleType;
     if (!service) return 0;
     const multiplier = vehicleType?.price_multiplier ?? 1;
-    return service.service.base_price * Number(multiplier);
+    return service.base_price * Number(multiplier);
   }
 
   get formattedTotal(): string {
@@ -234,7 +120,7 @@ export class CustomerBookingComponent {
   }
 
   get selectedServiceName(): string {
-    return this.selectedService?.service.name ?? '—';
+    return this.selectedService?.name ?? '—';
   }
 
   get selectedVehicleLabel(): string {
@@ -364,11 +250,11 @@ export class CustomerBookingComponent {
     this.currentMonth.set(new Date(c.getFullYear(), c.getMonth() + 1, 1));
   }
 
-  selectService(index: number): void {
+  selectService(index: string): void {
     this.selectedServiceIndex.set(index);
   }
 
-  selectVehicleType(index: number): void {
+  selectVehicleType(index: string): void {
     this.selectedVehicleTypeIndex.set(index);
   }
 
@@ -396,8 +282,36 @@ export class CustomerBookingComponent {
   }
 
   confirmBooking(): void {
-    // Future: wire up GraphQL mutation
-    this.currentStep.set(4);
+    const selDate = this.selectedDate();
+    const serviceDateStr = selDate
+      ? `${selDate.getFullYear()}-${String(selDate.getMonth() + 1).padStart(2, '0')}-${String(selDate.getDate()).padStart(2, '0')}`
+      : null;
+    const timeSlot = this.selectedTimeSlot();
+
+    const notesStr = [
+      `Vehicle: ${this.vehicleYear || ''} ${this.vehicleMake} ${this.vehicleModel}`.trim(),
+      this.bookingNotes ? `Notes: ${this.bookingNotes}` : ''
+    ].filter(Boolean).join(' | ');
+
+    const bookingInput = {
+      guid: uuidv4(),
+      notes: notesStr,
+      longitude: 0,
+      latitude: 0,
+      service_date: serviceDateStr,
+      service_time: this.parseTimeSlotTo24h(timeSlot),
+      total_amount: this.estimatedTotal
+    };
+
+    const pendingBooking = {
+      bookingInput,
+      serviceId: this.selectedServiceIndex(),
+      vehicleTypeId: this.selectedVehicleTypeIndex(),
+      estimatedTotal: this.estimatedTotal
+    };
+
+    sessionStorage.setItem('pendingBooking', JSON.stringify(pendingBooking));
+    this.router.navigate(['/register']);
   }
 
   get morningSlots(): TimeSlot[] {
@@ -415,5 +329,36 @@ export class CustomerBookingComponent {
   formatDuration(minutes: number): string {
     const hours = minutes / 60;
     return `Est. ${hours.toFixed(1)} Hours`;
+  }
+
+  getServices() {
+    this._servicesApi.getAllServices(
+    ).subscribe((res: any) => {
+      this.services = res;
+    });
+  }
+
+  getVehicleTypes() {
+    this._vehicleTypes.getAllVehicleType(
+    ).subscribe((res: any) => {
+      this.vehicleTypes1 = res;
+    });
+  }
+
+  /**
+   * Converts a 12-hour time string like "08:00 AM" or "01:30 PM"
+   * into a 24-hour LocalTime string like "08:00:00" or "13:30:00"
+   * required by the server's LocalTime type.
+   */
+  parseTimeSlotTo24h(timeStr: string | null): string | null {
+    if (!timeStr) return null;
+    const match = timeStr.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return null;
+    let hours = parseInt(match[1], 10);
+    const minutes = match[2];
+    const period = match[3].toUpperCase();
+    if (period === 'AM' && hours === 12) hours = 0;
+    if (period === 'PM' && hours !== 12) hours += 12;
+    return `${String(hours).padStart(2, '0')}:${minutes}:00`;
   }
 }

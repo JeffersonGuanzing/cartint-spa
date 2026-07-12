@@ -1,14 +1,13 @@
 overwrite: true
+
 schema:
-  - "https://localhost:7281/graphql/"
+  - https://localhost:7281/graphql/
+
 generates:
   src/app/graphql/:
     preset: client
     config:
       useTypeImports: true
-      documentMode: "string"
-
-scopedEnumValues: true
 
 config:
   requestOptions:

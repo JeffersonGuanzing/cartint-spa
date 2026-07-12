@@ -15,8 +15,7 @@ export const roleGuard = (requiredRoles: string[]): CanActivateChildFn => {
     }
 
     const hasAccess = keycloakAuth.hasAnyRole(requiredRoles);
-    var role = keycloakAuth.getUserRoles(); 
-    console.log('Roles:', role);
+    var role = keycloakAuth.getUserRoles();
 
     if (!hasAccess) {
       router.navigate(['/unauthorized']); // redirect to an unauthorized page

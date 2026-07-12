@@ -16,7 +16,7 @@
 .hero-section {
   flex: 1;
   position: relative;
-  background-image: url('../../../../assets/images/ceramic_grade_car.png');
+  background-image: url('../../../../assets/images/andre-tan-jlakazXU72w-unsplash.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -188,7 +188,7 @@
       display: block;
       width: 100%;
 
-      > i {
+      >i {
         position: absolute;
         left: 0.875rem;
         top: 50%;
@@ -197,7 +197,7 @@
         z-index: 1;
       }
 
-      > .p-inputtext {
+      >.p-inputtext {
         padding-left: 2.75rem;
       }
     }

@@ -1,5 +1,4 @@
-import { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
-
+/* eslint-disable */
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -82,9 +81,10 @@ export type BookingDtoInput = {
   payment_status_id?: InputMaybe<Scalars['UUID']['input']>;
   service_date?: InputMaybe<Scalars['LocalDate']['input']>;
   service_location?: InputMaybe<Scalars['String']['input']>;
-  service_time?: InputMaybe<Scalars['LocalDate']['input']>;
+  service_time?: InputMaybe<Scalars['LocalTime']['input']>;
   status_id?: InputMaybe<Scalars['UUID']['input']>;
   total_amount?: InputMaybe<Scalars['Decimal']['input']>;
+  vehicle_id?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 /** A segment of a collection. */
@@ -198,7 +198,6 @@ export type EmployeeDtoInput = {
   guid?: InputMaybe<Scalars['UUID']['input']>;
   hire_date?: InputMaybe<Scalars['LocalDate']['input']>;
   hourly_rate?: InputMaybe<Scalars['Decimal']['input']>;
-  is_active?: InputMaybe<Scalars['Boolean']['input']>;
   last_name?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
   role_id?: InputMaybe<Scalars['UUID']['input']>;
@@ -1827,6 +1826,8 @@ export type Bookings = {
   status_id?: Maybe<Scalars['UUID']['output']>;
   total_amount?: Maybe<Scalars['Decimal']['output']>;
   updated_at?: Maybe<Scalars['Instant']['output']>;
+  vehicle?: Maybe<Vehicles>;
+  vehicle_id?: Maybe<Scalars['UUID']['output']>;
 };
 
 export type BookingsFilterInput = {
@@ -1856,6 +1857,8 @@ export type BookingsFilterInput = {
   status_id?: InputMaybe<UuidOperationFilterInput>;
   total_amount?: InputMaybe<DecimalOperationFilterInput>;
   updated_at?: InputMaybe<ComparableNullableOfInstantOperationFilterInput>;
+  vehicle?: InputMaybe<VehiclesFilterInput>;
+  vehicle_id?: InputMaybe<UuidOperationFilterInput>;
 };
 
 export type BookingsSortInput = {
@@ -1879,6 +1882,8 @@ export type BookingsSortInput = {
   status_id?: InputMaybe<SortEnumType>;
   total_amount?: InputMaybe<SortEnumType>;
   updated_at?: InputMaybe<SortEnumType>;
+  vehicle?: InputMaybe<VehiclesSortInput>;
+  vehicle_id?: InputMaybe<SortEnumType>;
 };
 
 export type Customers = {
@@ -2475,6 +2480,7 @@ export type Vehicle_TypesSortInput = {
 
 export type Vehicles = {
   __typename?: 'vehicles';
+  bookings?: Maybe<Array<Bookings>>;
   color?: Maybe<Scalars['String']['output']>;
   created_at?: Maybe<Scalars['Instant']['output']>;
   customer?: Maybe<Customers>;
@@ -2491,6 +2497,7 @@ export type Vehicles = {
 
 export type VehiclesFilterInput = {
   and?: InputMaybe<Array<VehiclesFilterInput>>;
+  bookings?: InputMaybe<ListFilterInputTypeOfbookingsFilterInput>;
   color?: InputMaybe<StringOperationFilterInput>;
   created_at?: InputMaybe<ComparableNullableOfInstantOperationFilterInput>;
   customer?: InputMaybe<CustomersFilterInput>;
@@ -2520,22 +2527,3 @@ export type VehiclesSortInput = {
   vehicle_type_id?: InputMaybe<SortEnumType>;
   year?: InputMaybe<SortEnumType>;
 };
-
-export class TypedDocumentString<TResult, TVariables>
-  extends String
-  implements DocumentTypeDecoration<TResult, TVariables>
-{
-  __apiType?: NonNullable<DocumentTypeDecoration<TResult, TVariables>['__apiType']>;
-  private value: string;
-  public __meta__?: Record<string, any> | undefined;
-
-  constructor(value: string, __meta__?: Record<string, any> | undefined) {
-    super(value);
-    this.value = value;
-    this.__meta__ = __meta__;
-  }
-
-  override toString(): string {
-    return this.value;
-  }
-}
