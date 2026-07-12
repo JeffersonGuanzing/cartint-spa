@@ -11,6 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { KeycloakAuthService } from '../../../core/auth/keycloak-auth.service';
+import { BookingApi } from '../../booking/booking.api';
 @Component({
   selector: 'app-customer-register',
   standalone: true,
@@ -37,7 +38,8 @@ export class CustomerRegisterComponent {
     private _customerApi: CustomerApi,
     private messageService: MessageService,
     private router: Router,
-    private _authService: KeycloakAuthService
+    private _authService: KeycloakAuthService,
+    private _bookingApi: BookingApi
   ) {
     this.registerForm = this.fb.group({
       firstName: ['', Validators.required],
@@ -69,15 +71,59 @@ export class CustomerRegisterComponent {
 
     this._customerApi.addCustomer(payload).subscribe({
       next: (res) => {
-        this.isLoading = false;
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Registration complete!' });
-        setTimeout(() => this.router.navigate(['/public']), 2000);
+        const pendingBookingStr = sessionStorage.getItem('pendingBooking');
+        if (pendingBookingStr) {
+          try {
+            const pendingBooking = JSON.parse(pendingBookingStr);
+            pendingBooking.bookingInput.customer_id = payload.guid;
+            
+            this._bookingApi.createBooking(pendingBooking.bookingInput).subscribe({
+              next: (bookingRes: any) => {
+                if (bookingRes.data?.createBooking?._success) {
+                  const bookingId = bookingRes.data.createBooking.data?.guid;
+                  if (bookingId && pendingBooking.serviceId && pendingBooking.vehicleTypeId) {
+                    const bookingServiceInput = {
+                      guid: uuidv4(),
+                      booking_id: bookingId,
+                      service_id: pendingBooking.serviceId,
+                      vehicle_type_id: pendingBooking.vehicleTypeId,
+                      unit_price: pendingBooking.estimatedTotal,
+                      subtotal: pendingBooking.estimatedTotal,
+                      quantity: 1
+                    };
+                    this._bookingApi.createBookingServices(bookingServiceInput).subscribe({
+                      next: () => this.finalizeRegistration(true),
+                      error: () => this.finalizeRegistration(true)
+                    });
+                  } else {
+                    this.finalizeRegistration(true);
+                  }
+                } else {
+                  this.finalizeRegistration(false);
+                }
+              },
+              error: () => this.finalizeRegistration(false)
+            });
+          } catch (e) {
+            this.finalizeRegistration(false);
+          }
+        } else {
+          this.finalizeRegistration(false);
+        }
       },
       error: (err) => {
         this.isLoading = false;
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to register.' });
       }
     });
+  }
+
+  finalizeRegistration(withBooking: boolean) {
+    this.isLoading = false;
+    sessionStorage.removeItem('pendingBooking');
+    const msg = withBooking ? 'Registration and Booking complete!' : 'Registration complete!';
+    this.messageService.add({ severity: 'success', summary: 'Success', detail: msg });
+    setTimeout(() => this.router.navigate(['/public']), 2000);
   }
 
   login() {

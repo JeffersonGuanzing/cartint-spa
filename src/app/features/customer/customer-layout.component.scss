@@ -1,0 +1,36 @@
+.admin-layout {
+    height: 100vh;
+}
+
+.main-content {
+    min-width: 0;
+    /* Prevent flex children from overflowing */
+}
+
+.topbar {
+    flex-shrink: 0;
+    z-index: 90;
+}
+
+.admin-view {
+    background-color: #f8fafc;
+}
+
+.avatar {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+::ng-deep {
+    .p-button.lg:hidden {
+        display: none;
+
+        @media (max-width: 991px) {
+            display: inline-flex;
+        }
+    }
+}

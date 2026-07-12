@@ -18,20 +18,20 @@ export class AdminLayoutComponent {
 
   menuItems: MenuItem[] = [
     { label: 'Dashboard', icon: 'pi pi-home', routerLink: '/admin' },
-    { 
-      label: 'Operations', 
+    {
+      label: 'Operations',
       icon: 'pi pi-briefcase',
       items: [
         { label: 'Bookings', icon: 'pi pi-calendar', routerLink: '/admin/bookings' },
         { label: 'Schedules', icon: 'pi pi-clock', routerLink: '/admin/schedules' }
       ]
     },
-    { 
-      label: 'Inventory', 
+    {
+      label: 'Inventory',
       icon: 'pi pi-box',
       items: [
         { label: 'Items', icon: 'pi pi-box', routerLink: '/admin/inventory' },
-        { label: 'Usage', icon: 'pi pi-chart-line', routerLink: '/admin/usage' }
+        { label: 'Usage', icon: 'pi pi-chart-line', routerLink: '/admin/inventory-usage' }
       ]
     },
     {

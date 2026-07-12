@@ -9,6 +9,10 @@ import { ServicesListComponent } from './features/admin/services/services-list.c
 import { StaffListComponent } from './features/admin/staff/staff-list.component';
 import { roleGuard } from './core/auth/auth.guard';
 import { publicGuard } from './core/auth/public.guard';
+import { InventoryComponent } from './features/admin/inventory/inventory.component';
+import { InventoryUsageComponent } from './features/admin/inventory-usage/inventory-usage.component';
+import { CustomerLayoutComponent } from './features/customer/customer-layout.component';
+import { CustomerDashboardComponent } from './features/customer/customer-dashboard/customer-dashboard.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'public', pathMatch: 'full' },
@@ -30,6 +34,8 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: AdminLayoutComponent,
+    canActivate: [roleGuard],
+    data: { roles: ['admin'] },
     children: [
       { path: '', component: DashboardComponent },
       { path: 'bookings', component: BookingsListComponent },
@@ -37,6 +43,18 @@ export const routes: Routes = [
       { path: 'vehicles', component: VehiclesListComponent },
       { path: 'services', component: ServicesListComponent },
       { path: 'staff', component: StaffListComponent },
+      { path: 'inventory', component: InventoryComponent },
+      { path: 'inventory-usage', component: InventoryUsageComponent }
+    ]
+  },
+  {
+    path: 'customer',
+    component: CustomerLayoutComponent,
+    canActivate: [roleGuard],
+    data: { roles: ['customer'] },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: CustomerDashboardComponent },
     ]
   },
   { path: '**', redirectTo: 'public' }
