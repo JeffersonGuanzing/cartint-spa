@@ -31,13 +31,20 @@
   >
     <ng-template pTemplate="header">
       <tr>
-        <th *ngFor="let col of columns"
-            [pSortableColumn]="col.sortable !== false ? col.field : undefined"
-            [style.width]="col.width || 'auto'">
+        <th
+          *ngFor="let col of columns"
+          [pSortableColumn]="col.sortable !== false ? col.field : undefined"
+          [style.width]="col.width || 'auto'"
+        >
           {{ col.header }}
-          <p-sortIcon *ngIf="col.sortable !== false" [field]="col.field"></p-sortIcon>
+          <p-sortIcon
+            *ngIf="col.sortable !== false"
+            [field]="col.field"
+          ></p-sortIcon>
         </th>
-        <th *ngIf="actions.length > 0" style="width: 120px; text-align: center;">Actions</th>
+        <th *ngIf="actions.length > 0" style="width: 120px; text-align: center">
+          Actions
+        </th>
       </tr>
     </ng-template>
 
@@ -47,25 +54,41 @@
           <ng-container [ngSwitch]="col.type">
             <!-- Badge type -->
             <ng-container *ngSwitchCase="'badge'">
-              <app-status-badge [status]="getNestedValue(row, col.field)"></app-status-badge>
+              <app-status-badge
+                [status]="getNestedValue(row, col.field)"
+              ></app-status-badge>
             </ng-container>
 
             <!-- Currency type -->
             <ng-container *ngSwitchCase="'currency'">
-              <span class="text-currency">{{ getNestedValue(row, col.field) | currency:'PHP':'symbol':'1.2-2' }}</span>
+              <span class="text-currency">{{
+                getNestedValue(row, col.field)
+                  | currency: "PHP" : "symbol" : "1.2-2"
+              }}</span>
             </ng-container>
 
             <!-- Date type -->
             <ng-container *ngSwitchCase="'date'">
-              <span class="text-date">{{ getNestedValue(row, col.field) | date:'MMM dd, yyyy' }}</span>
+              <span class="text-date">{{
+                getNestedValue(row, col.field) | date: "MMM dd, yyyy"
+              }}</span>
             </ng-container>
 
             <!-- Boolean type -->
             <ng-container *ngSwitchCase="'boolean'">
               <p-tag
                 [value]="getNestedValue(row, col.field) ? 'Active' : 'Inactive'"
-                [severity]="getNestedValue(row, col.field) ? 'success' : 'danger'"
+                [severity]="
+                  getNestedValue(row, col.field) ? 'success' : 'danger'
+                "
               ></p-tag>
+            </ng-container>
+
+            <!-- Time type -->
+            <ng-container *ngSwitchCase="'time'">
+              <span class="text-date">{{
+                formatTo12Hour(getNestedValue(row, col.field))
+              }}</span>
             </ng-container>
 
             <!-- Default text -->
@@ -96,7 +119,10 @@
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td [attr.colspan]="columns.length + (actions.length > 0 ? 1 : 0)" class="empty-message">
+        <td
+          [attr.colspan]="columns.length + (actions.length > 0 ? 1 : 0)"
+          class="empty-message"
+        >
           <div class="empty-state">
             <i class="pi pi-inbox"></i>
             <p>{{ emptyMessage }}</p>

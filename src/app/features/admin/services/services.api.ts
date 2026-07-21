@@ -39,18 +39,19 @@ export class ServicesApi {
                     name: s.name,
                     category: s.category?.name!,
                     base_price: s.base_price!,
+                    description: s.description,
                     estimated_duration: s.estimated_duration!,
                 }));
             })
         );
     }
 
-    getAllServiceCategories(): Observable<any>{
+    getAllServiceCategories(): Observable<any> {
         return this.apollo.watchQuery<Query>({
-          query: GET_SERVICE_CATEGORIES ,
-          fetchPolicy: 'cache-and-network' 
+            query: GET_SERVICE_CATEGORIES,
+            fetchPolicy: 'cache-and-network'
         }).valueChanges.pipe(
-            map(({data}) => {
+            map(({ data }) => {
                 return (data.serviceCategoriesAll || []).map(s => ({
                     guid: s.guid!,
                     name: s.name,
@@ -60,12 +61,12 @@ export class ServicesApi {
         );
     }
 
-    getAllServiceTypes(): Observable<any>{
+    getAllServiceTypes(): Observable<any> {
         return this.apollo.watchQuery<Query>({
-          query: GET_SERVICE_TYPES ,
-          fetchPolicy: 'cache-and-network' 
+            query: GET_SERVICE_TYPES,
+            fetchPolicy: 'cache-and-network'
         }).valueChanges.pipe(
-            map(({data}) => {
+            map(({ data }) => {
                 return (data.serviceTypeAll || []).map(s => ({
                     guid: s.guid!,
                     name: s.name,

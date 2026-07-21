@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { PanelMenuModule } from 'primeng/panelmenu';
@@ -15,17 +15,17 @@ import { KeycloakAuthService } from '../../../core/auth/keycloak-auth.service';
   templateUrl: './sidebar-nav.component.html',
   styleUrl: './sidebar-nav.component.scss'
 })
-export class SidebarNavComponent {
+export class SidebarNavComponent implements OnInit {
   @Input() menuItems: MenuItem[] = [];
   @Input() collapsed: boolean = false;
   @Input() mobileVisible: boolean = false;
-  
+
   @Output() mobileVisibleChange = new EventEmitter<boolean>();
   @Output() toggleCollapse = new EventEmitter<void>();
 
   constructor(private router: Router,
-      private _keycloakAuthService: KeycloakAuthService
-  ) {}
+    private _keycloakAuthService: KeycloakAuthService
+  ) { }
 
   expandedItems: { [key: string]: boolean } = {};
 
@@ -75,5 +75,16 @@ export class SidebarNavComponent {
 
   logout() {
     this._keycloakAuthService.logout();
+  }
+
+  userName: string = 'Unknown';
+
+  ngOnInit() {
+    this._keycloakAuthService.profile$.subscribe(profile => {
+      console.log('Profile: ', profile)
+      if (profile?.username) {
+        this.userName = profile.username;
+      }
+    });
   }
 }

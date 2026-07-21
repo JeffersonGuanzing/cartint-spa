@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Table, TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -22,10 +28,10 @@ import { ColumnDef, ActionDef, RowActionEvent } from '../index';
     TooltipModule,
     IconFieldModule,
     InputIconModule,
-    StatusBadgeComponent
+    StatusBadgeComponent,
   ],
   templateUrl: './data-table.component.html',
-  styleUrl: './data-table.component.scss'
+  styleUrl: './data-table.component.scss',
 })
 export class DataTableComponent {
   @Input() columns: ColumnDef[] = [];
@@ -53,5 +59,15 @@ export class DataTableComponent {
 
   getNestedValue(obj: any, path: string): any {
     return path.split('.').reduce((current, key) => current?.[key], obj);
+  }
+
+  formatTo12Hour(time: string): string {
+    if (!time) return '';
+    const [hoursStr, minutesStr] = time.split(':');
+    let hours = parseInt(hoursStr, 10);
+    const minutes = minutesStr ?? '00';
+    const period = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    return `${hours}:${minutes.padStart(2, '0')} ${period}`;
   }
 }
