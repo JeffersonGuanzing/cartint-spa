@@ -53,6 +53,17 @@ export class KeycloakAuthService implements OnDestroy {
       if (initialized) {
         this.setupUserProfileObservable();
         this._iniitialized.next(true);
+
+        // If already logged in on initial load, fetch the profile immediately
+        if (this._keycloackAuthService.isLoggedIn()) {
+          try {
+            const profile = await this._keycloackAuthService.loadUserProfile();
+            this._profile.next(profile);
+            this._authSucess.next(true);
+          } catch (error) {
+            console.error('Error loading user profile on init:', error);
+          }
+        }
       }
 
       if (this.shouldRedirectToLogin()) {

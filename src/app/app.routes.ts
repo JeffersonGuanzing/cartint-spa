@@ -54,7 +54,10 @@ export const routes: Routes = [
     data: { roles: ['customer'] },
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', component: CustomerDashboardComponent },
+      // { path: 'dashboard', component: CustomerDashboardComponent },
+      { path: 'account-management', loadComponent: () => import('./features/customer/account-management/account-management.component').then(m => m.AccountManagementComponent) },
+      { path: 'booking-history', loadComponent: () => import('./features/customer/booking-history/booking-history.component').then(m => m.BookingHistoryComponent) },
+      { path: 'saved-vehicles', loadComponent: () => import('./features/customer/saved-vehicles/saved-vehicles.component').then(m => m.SavedVehiclesComponent) }
     ]
   },
   { path: '**', redirectTo: 'public' }

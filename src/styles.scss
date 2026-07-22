@@ -316,3 +316,24 @@ input:-webkit-autofill:active {
 .animate-slide-in-left {
   animation: slideInLeft 0.5s ease-out forwards;
 }
+
+/* ============================================
+   Accent Button (shared across booking flow)
+   ============================================ */
+.p-button-accent {
+  background: var(--ct-accent) !important;
+  border-color: var(--ct-accent) !important;
+  color: var(--ct-gray-900) !important;
+  font-weight: 600 !important;
+
+  &:not(:disabled):hover {
+    background: var(--ct-accent-light) !important;
+    border-color: var(--ct-accent-light) !important;
+  }
+
+  &:disabled {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: transparent !important;
+    color: var(--ct-gray-500) !important;
+  }
+}

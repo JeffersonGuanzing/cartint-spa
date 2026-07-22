@@ -1,12 +1,24 @@
-<app-page-header title="Bookings Management" subtitle="Manage and track all car tinting appointments" [breadcrumbs]="breadcrumbs">
-  <p-button label="New Booking" icon="pi pi-plus" pRipple rounded="true" size="small"></p-button>
+<app-page-header
+  title="Bookings Management"
+  subtitle="Manage and track all car tinting appointments"
+  [breadcrumbs]="breadcrumbs"
+>
+  <p-button
+    label="New Booking"
+    icon="pi pi-plus"
+    pRipple
+    rounded="true"
+    size="small"
+    (onClick)="onAdd()"
+  ></p-button>
 </app-page-header>
 
 <div class="bookings-content">
-  <app-data-table 
-    [data]="bookings" 
-    [columns]="columns" 
+  <app-data-table
+    [data]="bookings"
+    [columns]="columns"
     [actions]="actions"
     [globalFilterFields]="['customer_name', 'service_location', 'status']"
+    (rowAction)="onRowAction($event)"
   ></app-data-table>
 </div>

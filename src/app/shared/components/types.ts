@@ -5,7 +5,7 @@
 export interface ColumnDef {
   field: string;
   header: string;
-  type?: 'text' | 'date' | 'currency' | 'badge' | 'boolean';
+  type?: 'text' | 'date' | 'currency' | 'badge' | 'boolean' | 'time';
   sortable?: boolean;
   width?: string;
 }
@@ -13,7 +13,15 @@ export interface ColumnDef {
 export interface ActionDef {
   label: string;
   icon: string;
-  severity?: 'primary' | 'secondary' | 'success' | 'info' | 'warn' | 'help' | 'danger' | 'contrast';
+  severity?:
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'info'
+    | 'warn'
+    | 'help'
+    | 'danger'
+    | 'contrast';
   tooltip?: string;
 }
 

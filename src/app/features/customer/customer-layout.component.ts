@@ -16,8 +16,10 @@ export class CustomerLayoutComponent {
   mobileSidebarVisible = false;
 
   menuItems: MenuItem[] = [
-    { label: 'Dashboard', icon: 'pi pi-home', routerLink: '/customer/dashboard' },
-  
+    // { label: 'Dashboard', icon: 'pi pi-home', routerLink: '/customer/dashboard' },
+    { label: 'My Profile', icon: 'pi pi-user', routerLink: '/customer/account-management' },
+    { label: 'Booking History', icon: 'pi pi-history', routerLink: '/customer/booking-history' },
+    { label: 'Saved Vehicles', icon: 'pi pi-heart', routerLink: '/customer/saved-vehicles' },
   ];
 
   toggleSidebar() {
