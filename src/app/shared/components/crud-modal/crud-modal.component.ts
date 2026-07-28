@@ -12,122 +12,127 @@ import { ButtonModule } from 'primeng/button';
 import { CrudModalConfig, ModalField } from './crud-modal.model';
 import { TextareaModule } from 'primeng/textarea';
 import { DatePicker } from 'primeng/datepicker';
- 
+
 @Component({
-    selector: 'app-crud-modal',
-    standalone: true,
-    imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        SkeletonModule,
-        InputTextModule,
-        InputNumberModule,
-        DropdownModule,
-        InputSwitchModule,
-        ButtonModule,
-        TextareaModule,
-        DatePicker
-    ],
-    templateUrl: './crud-modal.component.html',
+  selector: 'app-crud-modal',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    SkeletonModule,
+    InputTextModule,
+    InputNumberModule,
+    DropdownModule,
+    InputSwitchModule,
+    ButtonModule,
+    TextareaModule,
+    DatePicker,
+  ],
+  templateUrl: './crud-modal.component.html',
 })
 export class CrudModalComponent implements OnInit {
-    form!: FormGroup;
-    config!: CrudModalConfig;
-    isFetching = false;
-    isSubmitting = false;
+  form!: FormGroup;
+  config!: CrudModalConfig;
+  isFetching = false;
+  isSubmitting = false;
 
-    constructor(
-        private fb: FormBuilder,
-        public ref: DynamicDialogRef,
-        public dialogConfig: DynamicDialogConfig,
-        private messageService: MessageService
-    ) { }
+  constructor(
+    private fb: FormBuilder,
+    public ref: DynamicDialogRef,
+    public dialogConfig: DynamicDialogConfig,
+    private messageService: MessageService,
+  ) {}
 
-    ngOnInit(): void {
-        this.config = this.dialogConfig.data as CrudModalConfig;
-        this.buildForm();
+  ngOnInit(): void {
+    this.config = this.dialogConfig.data as CrudModalConfig;
+    this.buildForm();
 
-        if (this.config.mode !== 'create' && this.config.loader) {
-            this.loadData();
-        }
-
-        if (this.config.mode === 'read') {
-            this.form.disable();
-        }
+    if (this.config.mode !== 'create' && this.config.loader) {
+      this.loadData();
     }
 
-    private buildForm(): void {
-        const controls: Record<string, any> = {};
+    if (this.config.mode === 'read') {
+      this.form.disable();
+    }
+  }
 
-        this.config.fields.forEach((field: ModalField) => {
-            const defaultValue = field.type === 'switch' ? false
-                : field.type === 'number' || field.type === 'currency' ? 0
-                    : '';
-            controls[field.key] = [defaultValue, field.validators ?? []];
+  private buildForm(): void {
+    const controls: Record<string, any> = {};
+
+    this.config.fields.forEach((field: ModalField) => {
+      const defaultValue =
+        field.type === 'switch'
+          ? false
+          : field.type === 'number' || field.type === 'currency'
+            ? 0
+            : field.type === 'date' || field.type === 'time'
+              ? null
+              : '';
+      controls[field.key] = [defaultValue, field.validators ?? []];
+    });
+
+    this.form = this.fb.group(controls);
+  }
+
+  private loadData(): void {
+    this.isFetching = true;
+    this.config.loader!().subscribe({
+      next: (data) => {
+        this.form.patchValue(data);
+        this.isFetching = false;
+      },
+      error: () => {
+        this.isFetching = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Load Failed',
+          detail: 'Could not fetch record data.',
         });
+      },
+    });
+  }
 
-        this.form = this.fb.group(controls);
-    }
+  isInvalid(key: string): boolean {
+    const ctrl = this.form.get(key);
+    return !!(ctrl?.invalid && ctrl?.touched);
+  }
 
-    private loadData(): void {
-        this.isFetching = true;
-        this.config.loader!().subscribe({
-            next: (data) => {
-                this.form.patchValue(data);
-                this.isFetching = false;
-            },
-            error: () => {
-                this.isFetching = false;
-                this.messageService.add({
-                    severity: 'error',
-                    summary: 'Load Failed',
-                    detail: 'Could not fetch record data.',
-                });
-            },
+  submit(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid || !this.config.submitFn) return;
+
+    this.isSubmitting = true;
+    this.config.submitFn(this.form.getRawValue()).subscribe({
+      next: (result) => {
+        this.isSubmitting = false;
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: `Record ${this.config.mode === 'create' ? 'created' : 'updated'} successfully.`,
         });
-    }
-
-    isInvalid(key: string): boolean {
-        const ctrl = this.form.get(key);
-        return !!(ctrl?.invalid && ctrl?.touched);
-    }
-
-    submit(): void {
-        this.form.markAllAsTouched();
-        if (this.form.invalid || !this.config.submitFn) return;
-
-        this.isSubmitting = true;
-        this.config.submitFn(this.form.getRawValue()).subscribe({
-            next: (result) => {
-                this.isSubmitting = false;
-                this.messageService.add({
-                    severity: 'success',
-                    summary: 'Success',
-                    detail: `Record ${this.config.mode === 'create' ? 'created' : 'updated'} successfully.`,
-                });
-                this.config.onSuccess?.(result);
-                this.ref.close(result);
-            },
-            error: (err) => {
-                this.isSubmitting = false;
-                this.messageService.add({
-                    severity: 'error',
-                    summary: 'Error',
-                    detail: err?.message ?? 'Operation failed. Please try again.',
-                });
-            },
+        this.config.onSuccess?.(result);
+        this.ref.close(result);
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err?.message ?? 'Operation failed. Please try again.',
         });
-    }
+      },
+    });
+  }
 
-    close(): void {
-        this.ref.close(null);
-    }
+  close(): void {
+    this.ref.close(null);
+  }
 
-    get isReadOnly(): boolean {
-        return this.config.mode === 'read';
-    }
+  get isReadOnly(): boolean {
+    return this.config.mode === 'read';
+  }
 
-    get submitLabel(): string {
-        return this.config.mode === 'create' ? 'Create' : 'Save Changes';
-    }
+  get submitLabel(): string {
+    return this.config.mode === 'create' ? 'Create' : 'Save Changes';
+  }
 }

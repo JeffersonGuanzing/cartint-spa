@@ -13,23 +13,31 @@ import { InventoryComponent } from './features/admin/inventory/inventory.compone
 import { InventoryUsageComponent } from './features/admin/inventory-usage/inventory-usage.component';
 import { CustomerLayoutComponent } from './features/customer/customer-layout.component';
 import { CustomerDashboardComponent } from './features/customer/customer-dashboard/customer-dashboard.component';
+import { ScheduleListComponent } from './features/admin/schedules/schedule-list.component';
+import { ReviewsListComponent } from './features/admin/reviews/reviews-list.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'public', pathMatch: 'full' },
   {
     path: 'public',
     canActivate: [publicGuard],
-    component: LandingComponent
+    component: LandingComponent,
   },
   {
     path: 'register',
     canActivate: [publicGuard],
-    loadComponent: () => import('./features/auth/customer-register/customer-register.component').then(m => m.CustomerRegisterComponent)
+    loadComponent: () =>
+      import('./features/auth/customer-register/customer-register.component').then(
+        (m) => m.CustomerRegisterComponent,
+      ),
   },
   {
     path: 'book',
     canActivate: [publicGuard],
-    loadComponent: () => import('./features/booking/customer-booking.component').then(m => m.CustomerBookingComponent)
+    loadComponent: () =>
+      import('./features/booking/customer-booking.component').then(
+        (m) => m.CustomerBookingComponent,
+      ),
   },
   {
     path: 'admin',
@@ -44,8 +52,10 @@ export const routes: Routes = [
       { path: 'services', component: ServicesListComponent },
       { path: 'staff', component: StaffListComponent },
       { path: 'inventory', component: InventoryComponent },
-      { path: 'inventory-usage', component: InventoryUsageComponent }
-    ]
+      { path: 'inventory-usage', component: InventoryUsageComponent },
+      { path: 'schedules', component: ScheduleListComponent },
+      { path: 'reviews', component: ReviewsListComponent },
+    ],
   },
   {
     path: 'customer',
@@ -55,10 +65,28 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       // { path: 'dashboard', component: CustomerDashboardComponent },
-      { path: 'account-management', loadComponent: () => import('./features/customer/account-management/account-management.component').then(m => m.AccountManagementComponent) },
-      { path: 'booking-history', loadComponent: () => import('./features/customer/booking-history/booking-history.component').then(m => m.BookingHistoryComponent) },
-      { path: 'saved-vehicles', loadComponent: () => import('./features/customer/saved-vehicles/saved-vehicles.component').then(m => m.SavedVehiclesComponent) }
-    ]
+      {
+        path: 'account-management',
+        loadComponent: () =>
+          import('./features/customer/account-management/account-management.component').then(
+            (m) => m.AccountManagementComponent,
+          ),
+      },
+      {
+        path: 'booking-history',
+        loadComponent: () =>
+          import('./features/customer/booking-history/booking-history.component').then(
+            (m) => m.BookingHistoryComponent,
+          ),
+      },
+      {
+        path: 'saved-vehicles',
+        loadComponent: () =>
+          import('./features/customer/saved-vehicles/saved-vehicles.component').then(
+            (m) => m.SavedVehiclesComponent,
+          ),
+      },
+    ],
   },
-  { path: '**', redirectTo: 'public' }
+  { path: '**', redirectTo: 'public' },
 ];

@@ -1,1 +1,23 @@
-<p>inventory works!</p>
+<app-page-header
+  title="Inventory Management"
+  subtitle="Manage inventory items and stock levels"
+  [breadcrumbs]="breadcrumbs"
+>
+  <p-button
+    label="Add Item"
+    icon="pi pi-plus"
+    rounded="true"
+    size="small"
+    (onClick)="onAdd()"
+  ></p-button>
+</app-page-header>
+
+<div class="mt-4">
+  <app-data-table
+    [data]="inventory"
+    [columns]="columns"
+    [actions]="actions"
+    [globalFilterFields]="['item_name', 'description', 'supplier']"
+    (rowAction)="onRowAction($event)"
+  ></app-data-table>
+</div>

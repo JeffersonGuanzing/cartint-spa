@@ -1,1 +1,23 @@
-<p>inventory-usage works!</p>
+<app-page-header
+  title="Inventory Usage"
+  subtitle="Track inventory consumption across bookings"
+  [breadcrumbs]="breadcrumbs"
+>
+  <p-button
+    label="Add Usage"
+    icon="pi pi-plus"
+    rounded="true"
+    size="small"
+    (onClick)="onAdd()"
+  ></p-button>
+</app-page-header>
+
+<div class="mt-4">
+  <app-data-table
+    [data]="inventoryUsage"
+    [columns]="columns"
+    [actions]="actions"
+    [globalFilterFields]="['item_name', 'booking_id']"
+    (rowAction)="onRowAction($event)"
+  ></app-data-table>
+</div>

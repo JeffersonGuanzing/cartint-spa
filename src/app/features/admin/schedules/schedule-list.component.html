@@ -1,0 +1,23 @@
+<app-page-header
+  title="Employee Schedules"
+  subtitle="Manage your employee work schedules"
+  [breadcrumbs]="breadcrumbs"
+>
+  <p-button
+    label="Add Employee Schedule"
+    icon="pi pi-user-plus"
+    rounded="true"
+    size="small"
+    (onClick)="onAdd()"
+  ></p-button>
+</app-page-header>
+
+<div class="mt-4">
+  <app-data-table
+    [data]="schedules"
+    [columns]="columns"
+    [actions]="actions"
+    [globalFilterFields]="['first_name', 'last_name']"
+    (rowAction)="onRowAction($event)"
+  ></app-data-table>
+</div>

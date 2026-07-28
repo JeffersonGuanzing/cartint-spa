@@ -1,0 +1,23 @@
+<app-page-header
+  title="Customer Reviews"
+  subtitle="Manage and track customer feedback and ratings"
+  [breadcrumbs]="breadcrumbs"
+>
+  <p-button
+    label="Add Review"
+    icon="pi pi-plus"
+    rounded="true"
+    size="small"
+    (onClick)="onAdd()"
+  ></p-button>
+</app-page-header>
+
+<div class="mt-4">
+  <app-data-table
+    [data]="reviews"
+    [columns]="columns"
+    [actions]="actions"
+    [globalFilterFields]="['customer_name', 'comment', 'booking_id']"
+    (rowAction)="onRowAction($event)"
+  ></app-data-table>
+</div>

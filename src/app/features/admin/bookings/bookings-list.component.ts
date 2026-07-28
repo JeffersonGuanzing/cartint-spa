@@ -12,6 +12,7 @@ import {
 import { Validators } from '@angular/forms';
 import { CrudModalService } from '../../../shared/components/crud-modal/crud-modal.service';
 import { BookingApiService } from './booking.api.service';
+import { StaffApi } from '../staff/staff.api';
 import { map } from 'rxjs';
 import { SortEnumType, Status } from '../../../graphql/graphql';
 import { v4 as uuidv4 } from 'uuid';
@@ -26,6 +27,13 @@ interface BookingVM {
   latitude: number | null;
   status: string;
   total_amount: number;
+}
+
+interface Employee {
+  guid: string;
+  full_name: string;
+  email: string;
+  role: string;
 }
 
 @Component({
@@ -43,6 +51,7 @@ interface BookingVM {
 export class BookingsListComponent implements OnInit {
   bookings: BookingVM[] = [];
   status: Status[] = [];
+  employees: Employee[] = [];
 
   skip = 0;
   take = 50;
@@ -50,11 +59,13 @@ export class BookingsListComponent implements OnInit {
   constructor(
     private _bookingApi: BookingApiService,
     private _crudModal: CrudModalService,
-  ) { }
+    private _staffApi: StaffApi,
+  ) {}
 
   ngOnInit(): void {
     this.getBookings();
     this.getStatuses();
+    this.getEmployees();
   }
 
   breadcrumbs: Breadcrumb[] = [
@@ -78,6 +89,7 @@ export class BookingsListComponent implements OnInit {
 
   private getBookingFields(): any[] {
     return [
+      // Customer info
       {
         key: 'customer.first_name',
         label: 'First Name',
@@ -92,6 +104,8 @@ export class BookingsListComponent implements OnInit {
         validators: [Validators.required],
         colClass: 'col-12 md:col-6',
       },
+
+      // Schedule
       {
         key: 'service_date',
         label: 'Service Date',
@@ -106,23 +120,40 @@ export class BookingsListComponent implements OnInit {
         validators: [Validators.required],
         colClass: 'col-12 md:col-6',
       },
+
+      // Location (full width — likely a longer text field)
       {
         key: 'service_location',
         label: 'Service Location',
         type: 'text' as const,
         colClass: 'col-12',
       },
+
+      // Status & assignment
       {
         key: 'status_id',
         label: 'Status',
         type: 'dropdown' as const,
         validators: [Validators.required],
-        options: this.status.map(t => ({
+        options: this.status.map((t) => ({
           label: t.status1,
-          value: t.guid
+          value: t.guid,
         })),
         colClass: 'col-12 md:col-6',
       },
+      {
+        key: 'employee_id',
+        label: 'Assign Tinter',
+        type: 'dropdown' as const,
+        validators: [Validators.required],
+        options: this.employees.map((t) => ({
+          label: `${t.full_name}`,
+          value: t.guid,
+        })),
+        colClass: 'col-12 md:col-6',
+      },
+
+      // Financials
       {
         key: 'total_amount',
         label: 'Total Amount',
@@ -136,6 +167,20 @@ export class BookingsListComponent implements OnInit {
         type: 'currency' as const,
         currencyCode: 'PHP',
         colClass: 'col-12 md:col-6',
+      },
+
+      // Notes (full width — free text usually needs more room)
+      {
+        key: 'notes',
+        label: 'Notes',
+        type: 'text' as const,
+        colClass: 'col-12',
+      },
+      {
+        key: 'cancellation_reason',
+        label: 'Cancellation Reason',
+        type: 'text' as const,
+        colClass: 'col-12',
       },
     ];
   }
@@ -225,7 +270,11 @@ export class BookingsListComponent implements OnInit {
     let parsedDate = null;
     if (booking.service_date) {
       const [year, month, day] = booking.service_date.split('-');
-      parsedDate = new Date(parseInt(year, 10), parseInt(month, 10) - 1, parseInt(day, 10));
+      parsedDate = new Date(
+        parseInt(year, 10),
+        parseInt(month, 10) - 1,
+        parseInt(day, 10),
+      );
     }
 
     let parsedTime = null;
@@ -246,6 +295,9 @@ export class BookingsListComponent implements OnInit {
       status_id: booking.status?.guid ?? '',
       total_amount: booking.total_amount ?? 0,
       deposit_amount: booking.deposit_amount ?? 0,
+      employee_id: booking.employee_id,
+      notes: booking.notes,
+      cancellation_reason: booking.cancellation_reason,
       guid: booking.guid,
     };
   }
@@ -303,13 +355,22 @@ export class BookingsListComponent implements OnInit {
           latitude: data.latitude ?? null,
           status: data.status?.status1 ?? 'Unknown',
           total_amount: data.total_amount ?? 0,
+          employee_id: data.employee_Id,
+          notes: data.notes ?? '',
+          cancellation_reason: data.cancellation_reason ?? '',
         }));
       });
   }
 
   getStatuses(): void {
-    this._bookingApi.getAllStatus().subscribe(res => {
+    this._bookingApi.getAllStatus().subscribe((res) => {
       this.status = res;
+    });
+  }
+
+  getEmployees(): void {
+    this._staffApi.getAllStaff().subscribe((res) => {
+      this.employees = res;
     });
   }
 }
