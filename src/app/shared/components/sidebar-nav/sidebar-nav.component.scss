@@ -296,6 +296,25 @@
   }
 }
 
+/* Sidebar CTA Item */
+::ng-deep .sidebar-cta-item {
+  .menu-item-content {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(37, 99, 235, 0.2));
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    box-shadow: 0 8px 20px rgba(34, 211, 238, 0.12);
+    color: white;
+
+    .item-icon {
+      color: var(--ct-accent-light);
+    }
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(37, 99, 235, 0.28));
+      transform: translateY(-1px);
+    }
+  }
+}
+
 /* Sidebar Toggle Button Override */
 ::ng-deep .sidebar-toggle.p-button {
   width: 24px !important;
@@ -376,14 +395,14 @@
 }
 
 ::ng-deep {
-  .ct-mobile-sidebar.p-sidebar {
+  .ct-mobile-sidebar.p-drawer {
     background: var(--ct-gray-900) !important;
     color: white !important;
     border: none !important;
     width: 300px !important;
 
     .p-sidebar-close {
-      color: white !important;
+      color: pink !important;
     }
   }
 }

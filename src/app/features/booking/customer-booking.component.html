@@ -1,11 +1,25 @@
+<p-toast></p-toast>
 <div class="booking-container">
   <!-- Header -->
   <header class="booking-header">
     <div class="header-content">
       <div class="brand">Ceramic Grade</div>
-      <button pButton class="p-button-text p-button-secondary close-btn" icon="pi pi-times" routerLink="/public"></button>
+      <button
+        pButton
+        class="p-button-text p-button-secondary close-btn"
+        icon="pi pi-times"
+        routerLink="/public"
+      ></button>
     </div>
   </header>
+
+  <!-- Pending restore banner -->
+  <div *ngIf="pendingRestoreBanner" class="pending-banner" style="background: var(--ct-accent-light, #22d3ee); color: #0f172a; text-align:center; padding: 0.75rem; font-weight:600;">
+    Your previous booking selections have been restored. Please confirm again to complete your booking.
+  </div>
+  <div *ngIf="slotErrorMessage" class="slot-error-banner" style="background: #fef2f2; color: #991b1b; text-align:center; padding: 0.75rem; border: 1px solid #fecaca; margin: 1rem;">
+    {{ slotErrorMessage }}
+  </div>
 
   <div class="wizard-layout">
     <!-- Main Content Area -->
@@ -14,19 +28,23 @@
       <section *ngIf="currentStep() === 1" class="step-section">
         <div class="step-header">
           <h2 class="step-title ct-accent-text">Select Your Protection</h2>
-          <p class="step-desc">Precision-engineered films for climate control and long-term vehicle integrity. Choose the series that fits your performance needs.</p>
+          <p class="step-desc">
+            Precision-engineered films for climate control and long-term vehicle
+            integrity. Choose the series that fits your performance needs.
+          </p>
         </div>
 
         <div class="services-grid">
           <div class="service-cards-col">
-            <div *ngFor="let pkg of services; let i = index" 
-                 class="service-card ct-glass"
-                 [class.selected]="selectedServiceIndex() === pkg.guid"
-                 [class.popular]="pkg.category?.name === 'performance'"
-                 (click)="selectService(pkg.guid)">
-              
+            <div
+              *ngFor="let pkg of services; let i = index"
+              class="service-card ct-glass"
+              [class.selected]="selectedServiceIndex() === pkg.guid"
+              [class.popular]="pkg.category?.name === 'performance'"
+              (click)="selectService(pkg.guid)"
+            >
               <!-- <div *ngIf="pkg.tier === 'performance'" class="popular-badge">MOST POPULAR</div> -->
-              
+
               <!-- <div class="card-header">
                 <span class="tier-label" [ngClass]="pkg.tier">{{ pkg.tier | uppercase }}</span>
                 <i class="pi" [ngClass]="{'pi-layer': pkg.tier === 'entry', 'pi-verified': pkg.tier === 'performance', 'pi-shield': pkg.tier === 'safety'}"></i>
@@ -35,18 +53,20 @@
 
               <h3 class="pkg-name">{{ pkg.name }}</h3>
               <p class="pkg-desc">{{ pkg.description }}</p>
-              
+
               <!-- <ul class="feature-list">
                 <li *ngFor="let feature of pkg.features">
                   <i class="pi pi-check-circle"></i>
                   <span>{{ feature }}</span>
                 </li>
               </ul> -->
-              
+
               <div class="card-footer">
                 <div class="price-info">
                   <span class="label">Starting at</span>
-                  <span class="price">₱{{ pkg.base_price.toLocaleString() }}</span>
+                  <span class="price"
+                    >₱{{ pkg.base_price.toLocaleString() }}</span
+                  >
                 </div>
                 <div class="duration-info">
                   <i class="pi pi-clock"></i>
@@ -89,8 +109,13 @@
         </div>
 
         <div class="step-actions">
-          <button pButton label="Continue to Vehicle Info" class="p-button-accent continue-btn" 
-                  [disabled]="!canProceed" (click)="nextStep()"></button>
+          <button
+            pButton
+            label="Continue to Vehicle Info"
+            class="p-button-accent continue-btn"
+            [disabled]="!canProceed"
+            (click)="nextStep()"
+          ></button>
         </div>
       </section>
 
@@ -100,63 +125,173 @@
           <h2 class="step-title">Vehicle Details</h2>
           <span class="step-indicator">STEP 2 OF 4</span>
         </div>
-        <div class="progress-line"><div class="fill" style="width: 50%"></div></div>
+        <div class="progress-line">
+          <div class="fill" style="width: 50%"></div>
+        </div>
 
         <div class="vehicle-layout">
           <div class="form-col">
-            <h3 class="sub-title">Select Vehicle Type</h3>
-            
-            <div class="vehicle-types-grid">
-              <div *ngFor="let vt of vehicleTypes1; let i = index" 
-                   class="vehicle-type-card ct-glass"
-                   [class.selected]="selectedVehicleTypeIndex() === vt.guid"
-                   (click)="selectVehicleType(vt.guid)">
-                <!-- <i [class]="vt.icon"></i> -->
-                <span>{{ vt.type_name | uppercase }}</span>
+            <div class="vehicle-intro-card ct-glass">
+              <div class="vehicle-intro-icon">
+                <i
+                  class="pi"
+                  [ngClass]="isLoggedInCustomer ? 'pi-user' : 'pi-car'"
+                ></i>
+              </div>
+              <div class="vehicle-intro-copy">
+                <h3>
+                  {{
+                    isLoggedInCustomer
+                      ? "Choose from your garage"
+                      : "Choose your vehicle profile"
+                  }}
+                </h3>
+                <p>
+                  {{
+                    isLoggedInCustomer
+                      ? "Pick one of your saved vehicles to keep this booking moving quickly."
+                      : "Select the profile that best matches your upcoming appointment."
+                  }}
+                </p>
               </div>
             </div>
 
-            <div class="vehicle-form-row">
+            <h3 class="sub-title">
+              {{ isLoggedInCustomer ? "Saved Vehicles" : "Vehicle Type" }}
+            </h3>
+
+            <div
+              *ngIf="isLoggedInCustomer && customerVehicles.length"
+              class="vehicle-types-grid"
+            >
+              <div
+                *ngFor="let vehicle of customerVehicles"
+                class="vehicle-type-card ct-glass"
+                [class.selected]="selectedVehicleGuid === vehicle.guid"
+                (click)="selectCustomerVehicle(vehicle)"
+              >
+                <div class="vehicle-image-wrap">
+                  <img
+                    src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"
+                    alt="Vehicle placeholder"
+                  />
+                </div>
+                <div class="vehicle-card-top">
+                  <div class="vehicle-icon-wrap">
+                    <i class="pi pi-car"></i>
+                  </div>
+                  <div class="vehicle-card-title">
+                    <h4>{{ vehicle.make }} {{ vehicle.model }}</h4>
+                    <span
+                      >{{ vehicle.year }} • {{ vehicle.license_plate }}</span
+                    >
+                  </div>
+                </div>
+                <div class="vehicle-card-meta">
+                  <div>
+                    <span class="meta-label">Type</span>
+                    <strong>{{
+                      vehicle.vehicle_type?.type_name || "—"
+                    }}</strong>
+                  </div>
+                  <div>
+                    <span class="meta-label">Color</span>
+                    <strong>{{ vehicle.color || "—" }}</strong>
+                  </div>
+                </div>
+                <div class="vehicle-card-footer">
+                  <span class="select-hint">Tap to select</span>
+                  <span class="select-pill">
+                    {{
+                      selectedVehicleGuid === vehicle.guid
+                        ? "Selected"
+                        : "Choose"
+                    }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              *ngIf="isLoggedInCustomer && !customerVehicles.length"
+              class="empty-state"
+            >
+              <p>
+                You don’t have any saved vehicles yet. Please choose a vehicle
+                type instead.
+              </p>
+            </div>
+
+            <div *ngIf="!isLoggedInCustomer" class="vehicle-types-grid">
+              <div
+                *ngFor="let vt of vehicleTypes1; let i = index"
+                class="vehicle-type-card ct-glass"
+                [class.selected]="selectedVehicleTypeIndex() === vt.guid"
+                (click)="selectVehicleType(vt.guid)"
+              >
+                <div class="vehicle-image-wrap">
+                  <img
+                    src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"
+                    alt="Vehicle placeholder"
+                  />
+                </div>
+                <div class="vehicle-card-top">
+                  <div class="vehicle-icon-wrap">
+                    <i class="pi pi-car"></i>
+                  </div>
+                  <div class="vehicle-card-title">
+                    <h4>{{ vt.type_name }}</h4>
+                    <span>Vehicle profile</span>
+                  </div>
+                </div>
+                <div class="vehicle-card-meta">
+                  <div>
+                    <span class="meta-label">Fit</span>
+                    <strong>Precision</strong>
+                  </div>
+                </div>
+                <div class="vehicle-card-footer">
+                  <span class="select-hint">Tap to select</span>
+                  <span class="select-pill">
+                    {{
+                      selectedVehicleTypeIndex() === vt.guid
+                        ? "Selected"
+                        : "Choose"
+                    }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- <div class="vehicle-form-row">
               <div class="form-group flex-2">
                 <label>Make / Model</label>
-                <input pInputText type="text" [(ngModel)]="vehicleMake" placeholder="e.g. Porsche 911" class="ct-input" />
+                <input
+                  pInputText
+                  type="text"
+                  [(ngModel)]="vehicleMake"
+                  placeholder="e.g. Porsche 911"
+                  class="ct-input"
+                />
               </div>
               <div class="form-group flex-1">
                 <label>Year</label>
-                <p-dropdown [options]="yearOptions" [(ngModel)]="vehicleYear" placeholder="Select Year" styleClass="ct-dropdown"></p-dropdown>
+                <p-dropdown
+                  [options]="yearOptions"
+                  [(ngModel)]="vehicleYear"
+                  placeholder="Select Year"
+                  styleClass="ct-dropdown"
+                ></p-dropdown>
               </div>
-            </div>
+            </div> -->
           </div>
 
           <div class="info-col">
-            <div class="multiplier-panel ct-glass">
-              <div class="panel-header">
-                <i class="pi pi-calculator"></i>
-                <span>Pricing Multiplier</span>
-              </div>
-              
-              <p class="panel-desc">Our precision pricing model factors in the total surface area and geometric complexity of your vehicle.</p>
-              
-              <div class="multiplier-bars">
-                <div class="m-item">
-                  <div class="m-header"><span>Surface Area</span><span class="m-val">{{ selectedVehicleType ? selectedVehicleType.price_multiplier + 'x Base' : '—' }}</span></div>
-                  <div class="progress-bar"><div class="progress-fill" [style.width.%]="selectedVehicleType ? Math.min(100, selectedVehicleType.price_multiplier * 50) : 0"></div></div>
-                </div>
-                <div class="m-item">
-                  <div class="m-header"><span>Curvature Index</span><span class="m-val">{{ selectedVehicleType ? ((selectedVehicleType.price_multiplier - 1) * 0.5 + 1).toFixed(2) + 'x Base' : '—' }}</span></div>
-                  <div class="progress-bar"><div class="progress-fill" [style.width.%]="selectedVehicleType ? Math.min(100, ((selectedVehicleType.price_multiplier - 1) * 0.5 + 1) * 50) : 0"></div></div>
-                </div>
-              </div>
-              
-              <div class="info-note">
-                <i class="pi pi-info-circle"></i>
-                <p>Final rates are calculated during the physical inspection to ensure the highest grade of ceramic bonding.</p>
-              </div>
-            </div>
-            
             <div class="promo-image">
               <div class="promo-overlay">
-                <span class="promo-text ct-accent-text">PRECISION DETAILING</span>
+                <span class="promo-text ct-accent-text"
+                  >PRECISION DETAILING</span
+                >
               </div>
             </div>
           </div>
@@ -167,15 +302,25 @@
             <span class="label">Est. Starting Total</span>
             <span class="total ct-accent-text">{{ formattedTotal }}</span>
           </div>
-          <button pButton label="Next: Pick Date &rarr;" class="p-button-accent continue-btn" 
-                  [disabled]="!canProceed" (click)="nextStep()"></button>
+          <button
+            pButton
+            label="Next: Pick Date &rarr;"
+            class="p-button-accent continue-btn"
+            [disabled]="!canProceed"
+            (click)="nextStep()"
+          ></button>
         </div>
       </section>
 
       <!-- Step 3: Schedule -->
       <section *ngIf="currentStep() === 3" class="step-section">
         <div class="stepper">
-          <div *ngFor="let s of steps; let i = index" class="step-node" [class.active]="currentStep() >= i + 1" [class.completed]="currentStep() > i + 1">
+          <div
+            *ngFor="let s of steps; let i = index"
+            class="step-node"
+            [class.active]="currentStep() >= i + 1"
+            [class.completed]="currentStep() > i + 1"
+          >
             <div class="step-circle" (click)="goToStep(i + 1)">
               <i *ngIf="currentStep() <= i + 1" [class]="s.icon"></i>
               <i *ngIf="currentStep() > i + 1" class="pi pi-check"></i>
@@ -190,20 +335,34 @@
             <div class="calendar-header">
               <h3 class="month-title">{{ calendarTitle }}</h3>
               <div class="nav-btns">
-                <button pButton icon="pi pi-angle-left" class="p-button-rounded p-button-text nav-btn" (click)="prevMonth()"></button>
-                <button pButton icon="pi pi-angle-right" class="p-button-rounded p-button-text nav-btn" (click)="nextMonth()"></button>
+                <button
+                  pButton
+                  icon="pi pi-angle-left"
+                  class="p-button-rounded p-button-text nav-btn"
+                  (click)="prevMonth()"
+                ></button>
+                <button
+                  pButton
+                  icon="pi pi-angle-right"
+                  class="p-button-rounded p-button-text nav-btn"
+                  (click)="nextMonth()"
+                ></button>
               </div>
             </div>
-            
+
             <div class="calendar-grid">
-              <div class="weekday" *ngFor="let w of calendarWeekdays">{{ w }}</div>
-              <div *ngFor="let day of calendarDays" 
-                   class="day-cell"
-                   [class.current-month]="day.currentMonth"
-                   [class.past]="day.isPast"
-                   [class.selected]="isDaySelected(day.date)"
-                   [class.today]="day.isToday"
-                   (click)="selectDay(day)">
+              <div class="weekday" *ngFor="let w of calendarWeekdays">
+                {{ w }}
+              </div>
+              <div
+                *ngFor="let day of calendarDays"
+                class="day-cell"
+                [class.current-month]="day.currentMonth"
+                [class.past]="day.isPast"
+                [class.selected]="isDaySelected(day.date)"
+                [class.today]="day.isToday"
+                (click)="selectDay(day)"
+              >
                 {{ day.day }}
               </div>
             </div>
@@ -211,42 +370,50 @@
 
           <div class="slots-panel ct-glass">
             <h3 class="panel-title">Available Slots</h3>
-            
+
             <ng-container *ngIf="selectedDate(); else noDate">
               <div class="slot-group">
-                <div class="group-header"><i class="pi pi-sun"></i> <span>MORNING</span></div>
+                <div class="group-header">
+                  <i class="pi pi-sun"></i> <span>MORNING</span>
+                </div>
                 <div class="slots-grid">
-                  <button *ngFor="let slot of morningSlots" pButton [label]="slot.time" 
-                          class="slot-btn" [class.selected]="selectedTimeSlot() === slot.time" 
-                          [disabled]="!slot.available" (click)="selectTime(slot)">
-                  </button>
+                  <button
+                    *ngFor="let slot of morningSlots"
+                    pButton
+                    [label]="slot.time"
+                    class="slot-btn"
+                    [class.selected]="selectedTimeSlot() === slot.time"
+                    [disabled]="!slot.available"
+                    (click)="selectTime(slot)"
+                  ></button>
                 </div>
               </div>
-              
+
               <div class="slot-group">
-                <div class="group-header"><i class="pi pi-sun"></i> <span>AFTERNOON</span></div>
+                <div class="group-header">
+                  <i class="pi pi-sun"></i> <span>AFTERNOON</span>
+                </div>
                 <div class="slots-grid">
-                  <button *ngFor="let slot of afternoonSlots" pButton [label]="slot.time" 
-                          class="slot-btn" [class.selected]="selectedTimeSlot() === slot.time" 
-                          [disabled]="!slot.available" (click)="selectTime(slot)">
-                  </button>
+                  <button
+                    *ngFor="let slot of afternoonSlots"
+                    pButton
+                    [label]="slot.time"
+                    class="slot-btn"
+                    [class.selected]="selectedTimeSlot() === slot.time"
+                    [disabled]="!slot.available"
+                    (click)="selectTime(slot)"
+                  ></button>
                 </div>
               </div>
-              
-              <div class="slot-group">
-                <div class="group-header"><i class="pi pi-moon"></i> <span>EVENING</span></div>
-                <div class="slots-grid">
-                  <button *ngFor="let slot of eveningSlots" pButton [label]="slot.time" 
-                          class="slot-btn" [class.selected]="selectedTimeSlot() === slot.time" 
-                          [disabled]="!slot.available" (click)="selectTime(slot)">
-                  </button>
-                </div>
-              </div>
+
             </ng-container>
-            
+
             <ng-template #noDate>
               <div class="empty-state">
-                <p>Please select a date from the calendar to view available time slots.</p>
+                <p>
+                  Please select a date from the calendar to view available time
+                  slots.
+                </p>
               </div>
             </ng-template>
           </div>
@@ -276,14 +443,20 @@
               </div>
             </div>
           </div>
-          
+
           <div class="summary-action">
             <div class="total-info">
               <span class="label">TOTAL EST.</span>
               <span class="val">{{ formattedTotal }}</span>
             </div>
-            <button pButton label="Next: Create Account" class="p-button-accent confirm-btn" 
-                    [disabled]="!canProceed || isSubmitting()" [loading]="isSubmitting()" (click)="confirmBooking()"></button>
+            <button
+              pButton
+              label="Confirm Booking"
+              class="p-button-accent confirm-btn"
+              [disabled]="!canProceed || isSubmitting()"
+              [loading]="isSubmitting()"
+              (click)="confirmBooking()"
+            ></button>
           </div>
         </div>
       </section>
@@ -295,13 +468,22 @@
             <i class="pi pi-check-circle"></i>
           </div>
           <h2 class="success-title">Booking Confirmed</h2>
-          <p class="success-desc">Your appointment has been successfully scheduled. We've sent a confirmation email with all the details.</p>
-          
+          <p class="success-desc">
+            Your appointment has been successfully scheduled. We've sent a
+            confirmation email with all the details.
+          </p>
+
           <div class="ref-box">
             <span class="label">REFERENCE NUMBER</span>
-            <span class="ref">CG-{{ Math.floor(Math.random() * 1000000).toString().padStart(6, '0') }}</span>
+            <span class="ref"
+              >CG-{{
+                Math.floor(Math.random() * 1000000)
+                  .toString()
+                  .padStart(6, "0")
+              }}</span
+            >
           </div>
-          
+
           <div class="details-list">
             <div class="detail-row">
               <span class="label">Service</span>
@@ -320,16 +502,20 @@
               <span class="val ct-accent-text">{{ formattedTotal }}</span>
             </div>
           </div>
-          
+
           <div class="action-btns">
-            <button pButton label="Back to Home" class="p-button-accent" routerLink="/public"></button>
+            <button
+              pButton
+              label="Back to Home"
+              class="p-button-accent"
+              routerLink="/customer/booking-history"
+            ></button>
           </div>
         </div>
       </section>
-
     </main>
   </div>
-  
+
   <footer class="booking-footer">
     <div class="brand-footer ct-accent-text">Ceramic Grade</div>
     <div class="links">
@@ -338,6 +524,21 @@
       <a>FAQ</a>
       <a>Contact</a>
     </div>
-    <div class="copyright">&copy; 2024 Ceramic Grade. Precision Protection.</div>
+    <div class="copyright">
+      &copy; 2024 Ceramic Grade. Precision Protection.
+    </div>
   </footer>
+
+  <!-- Auth required dialog -->
+  <p-dialog header="Sign in required" [(visible)]="showAuthDialog" [modal]="true" [closable]="true" [style]="{width: '420px'}" (onHide)="closeAuthDialog()">
+    <p style="margin-bottom:1rem;">You need to sign in or create an account to confirm your booking. Your selections will be saved and restored after you log in.</p>
+    <p style="font-size:0.875rem; color: #64748b; margin-bottom:1.25rem;">You will be returned to <strong>/book?resume=true</strong> to confirm again. Your booking is not yet created.</p>
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-content-end">
+        <button pButton label="Cancel" class="p-button-text" (click)="closeAuthDialog()"></button>
+        <button pButton label="Create Account" class="p-button-secondary" (click)="goToRegister()"></button>
+        <button pButton label="Log in" class="p-button-primary" (click)="goToLogin()"></button>
+      </div>
+    </ng-template>
+  </p-dialog>
 </div>

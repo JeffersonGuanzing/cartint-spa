@@ -45,6 +45,13 @@ export class CrudModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.config = this.dialogConfig.data as CrudModalConfig;
+
+    this.config.fields.forEach((field) => {
+      if (field.readonly === undefined) {
+        field.readonly = false;
+      }
+    });
+
     this.buildForm();
 
     if (this.config.mode !== 'create' && this.config.loader) {
@@ -61,26 +68,35 @@ export class CrudModalComponent implements OnInit {
 
     this.config.fields.forEach((field: ModalField) => {
       const defaultValue =
-        field.type === 'switch'
-          ? false
-          : field.type === 'number' || field.type === 'currency'
-            ? 0
-            : field.type === 'date' || field.type === 'time'
-              ? null
-              : '';
+        field.type === 'switch' ? false
+        : field.type === 'number' || field.type === 'currency' || field.type === 'year' ? null
+        : field.type === 'date' || field.type === 'time' ? null
+        : '';
       controls[field.key] = [defaultValue, field.validators ?? []];
     });
 
     this.form = this.fb.group(controls);
+
+    this.config.fields.forEach((field: ModalField) => {
+      if (field.readonly) {
+        this.form.get(field.key)?.disable();
+      }
+    });
   }
 
   private loadData(): void {
     this.isFetching = true;
     this.config.loader!().subscribe({
       next: (data) => {
-        this.form.patchValue(data);
-        this.isFetching = false;
-      },
+          const patched = { ...data };
+          this.config.fields.forEach((f) => {
+            if (f.type === 'year' && typeof patched[f.key] === 'number') {
+              patched[f.key] = new Date(patched[f.key], 0, 1);
+            }
+          });
+          this.form.patchValue(patched);
+          this.isFetching = false;
+        },
       error: () => {
         this.isFetching = false;
         this.messageService.add({
@@ -101,8 +117,15 @@ export class CrudModalComponent implements OnInit {
     this.form.markAllAsTouched();
     if (this.form.invalid || !this.config.submitFn) return;
 
+    const rawValue = this.form.getRawValue();
+    this.config.fields.forEach((field) => {
+      if (field.type === 'year' && rawValue[field.key] instanceof Date) {
+        rawValue[field.key] = rawValue[field.key].getFullYear();
+      }
+    });
+
     this.isSubmitting = true;
-    this.config.submitFn(this.form.getRawValue()).subscribe({
+    this.config.submitFn(rawValue).subscribe({
       next: (result) => {
         this.isSubmitting = false;
         this.messageService.add({

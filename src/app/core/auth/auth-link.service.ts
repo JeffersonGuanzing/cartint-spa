@@ -44,13 +44,13 @@ export class AuthLinkService {
         for (const err of graphQLErrors) {
           // Check for authentication errors
           if (err.extensions?.['code'] === 'AUTH_NOT_AUTHENTICATED' || err.message.includes('not authenticated')) {
-            if (this._router.url.startsWith('/public')) {
-              return; // don't redirect
+            if (this._router.url.startsWith('/public') || this._router.url.startsWith('/book') || this._router.url.startsWith('/register')) {
+              return; // don't redirect for public/booking flows - let component prompt login
             }
 
             console.log('User is not authenticated, redirecting to login');
             // Redirect to log in
-            this._keycloakService.login();
+            this._keycloakService.loginWithReturnUrl(this._router.url);
           }
         }
       }

@@ -37,7 +37,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             catchError((err) => {
               // Check if it's a 401 error (Unauthorized)
               if (err instanceof HttpErrorResponse && err.status === 401) {
-                keycloakService.login(); // Trigger login on 401 Unauthorized
+                // Do not auto-redirect for booking or public pages - let caller handle
+                const currentUrl = window.location.pathname;
+                if (currentUrl.startsWith('/book') || currentUrl.startsWith('/public') || currentUrl.startsWith('/register')) {
+                  return throwError(() => err);
+                }
+                keycloakService.login(); // Trigger login on 401 Unauthorized for protected routes
               }
               return throwError(() => err); // Rethrow the error after handling
             })

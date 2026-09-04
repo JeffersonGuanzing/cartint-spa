@@ -11,9 +11,15 @@ import { KeycloakAuthService } from '../../../core/auth/keycloak-auth.service';
 @Component({
   selector: 'app-sidebar-nav',
   standalone: true,
-  imports: [CommonModule, RouterModule, PanelMenuModule, SidebarModule, ButtonModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    PanelMenuModule,
+    SidebarModule,
+    ButtonModule,
+  ],
   templateUrl: './sidebar-nav.component.html',
-  styleUrl: './sidebar-nav.component.scss'
+  styleUrl: './sidebar-nav.component.scss',
 })
 export class SidebarNavComponent implements OnInit {
   @Input() menuItems: MenuItem[] = [];
@@ -23,9 +29,10 @@ export class SidebarNavComponent implements OnInit {
   @Output() mobileVisibleChange = new EventEmitter<boolean>();
   @Output() toggleCollapse = new EventEmitter<void>();
 
-  constructor(private router: Router,
-    private _keycloakAuthService: KeycloakAuthService
-  ) { }
+  constructor(
+    private router: Router,
+    private _keycloakAuthService: KeycloakAuthService,
+  ) {}
 
   expandedItems: { [key: string]: boolean } = {};
 
@@ -45,11 +52,11 @@ export class SidebarNavComponent implements OnInit {
         paths: 'exact',
         queryParams: 'exact',
         fragment: 'ignored',
-        matrixParams: 'ignored'
+        matrixParams: 'ignored',
       });
     }
     if (item.items) {
-      return item.items.some(subItem => this.isItemActive(subItem));
+      return item.items.some((subItem) => this.isItemActive(subItem));
     }
     return false;
   }
@@ -78,13 +85,17 @@ export class SidebarNavComponent implements OnInit {
   }
 
   userName: string = 'Unknown';
+  userRoles: string[] = [];
 
   ngOnInit() {
-    this._keycloakAuthService.profile$.subscribe(profile => {
-      console.log('Profile: ', profile)
+    this._keycloakAuthService.profile$.subscribe((profile) => {
+      console.log('Profile: ', profile?.attributes);
       if (profile?.username) {
         this.userName = profile.username;
       }
+
+      this.userRoles = this._keycloakAuthService.getUserRoles();
+      console.log(`User Roles: `, this.userRoles);
     });
   }
 }

@@ -7,8 +7,7 @@ import { CustomersListComponent } from './features/admin/customers/customers-lis
 import { VehiclesListComponent } from './features/admin/vehicles/vehicles-list.component';
 import { ServicesListComponent } from './features/admin/services/services-list.component';
 import { StaffListComponent } from './features/admin/staff/staff-list.component';
-import { roleGuard } from './core/auth/auth.guard';
-import { publicGuard } from './core/auth/public.guard';
+import { roleGuard, roleGuardChild } from './core/auth/auth.guard';
 import { InventoryComponent } from './features/admin/inventory/inventory.component';
 import { InventoryUsageComponent } from './features/admin/inventory-usage/inventory-usage.component';
 import { CustomerLayoutComponent } from './features/customer/customer-layout.component';
@@ -20,12 +19,10 @@ export const routes: Routes = [
   { path: '', redirectTo: 'public', pathMatch: 'full' },
   {
     path: 'public',
-    canActivate: [publicGuard],
     component: LandingComponent,
   },
   {
     path: 'register',
-    canActivate: [publicGuard],
     loadComponent: () =>
       import('./features/auth/customer-register/customer-register.component').then(
         (m) => m.CustomerRegisterComponent,
@@ -33,7 +30,6 @@ export const routes: Routes = [
   },
   {
     path: 'book',
-    canActivate: [publicGuard],
     loadComponent: () =>
       import('./features/booking/customer-booking.component').then(
         (m) => m.CustomerBookingComponent,
@@ -43,6 +39,7 @@ export const routes: Routes = [
     path: 'admin',
     component: AdminLayoutComponent,
     canActivate: [roleGuard],
+    canActivateChild: [roleGuardChild],
     data: { roles: ['admin'] },
     children: [
       { path: '', component: DashboardComponent },
@@ -61,17 +58,12 @@ export const routes: Routes = [
     path: 'customer',
     component: CustomerLayoutComponent,
     canActivate: [roleGuard],
+    canActivateChild: [roleGuardChild],
     data: { roles: ['customer'] },
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      // { path: 'dashboard', component: CustomerDashboardComponent },
-      {
-        path: 'account-management',
-        loadComponent: () =>
-          import('./features/customer/account-management/account-management.component').then(
-            (m) => m.AccountManagementComponent,
-          ),
-      },
+      { path: 'dashboard', component: CustomerDashboardComponent },
+
       {
         path: 'booking-history',
         loadComponent: () =>

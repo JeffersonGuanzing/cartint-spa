@@ -7,18 +7,18 @@
       <div class="grid">
         <div class="col-12 lg:col-7 animate-slide-in-left">
 
-          <h1 class="hero-title mb-4" style="font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 800; line-height: 1.15;">
+          <h1 class="hero-title mb-4 text-center lg:text-left" style="font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.15;">
             Experience <span class="ct-gradient-text"
-              style="background: linear-gradient(135deg, #22d3ee 0%, #34d399 100%); -webkit-background-clip: text;">Premium<br>Window
+              style="background: linear-gradient(135deg, #22d3ee 0%, #34d399 100%); -webkit-background-clip: text;">Premium<br class="hidden lg:inline">Window
               Tinting</span><br>Excellence
           </h1>
 
-          <p class="hero-subtitle mb-5 text-gray-300" style="max-width: 480px; font-size: 0.9375rem; line-height: 1.6;">
+          <p class="hero-subtitle mb-5 text-gray-300 text-center lg:text-left" style="max-width: 480px; font-size: 0.9375rem; line-height: 1.6; margin-left: auto; margin-right: auto; margin-left: 0;">
             Unmatched heat rejection and UV protection for your luxury vehicle. Precision-cut ceramic films designed for
             those who demand perfection.
           </p>
 
-          <div class="hero-actions flex gap-3 mb-7 flex-wrap">
+          <div class="hero-actions flex gap-3 mb-7 flex-wrap justify-content-center lg:justify-content-start">
             <p-button label="Book Appointment Now" icon="pi pi-arrow-right" iconPos="right" size="large" rounded="true"
               routerLink="/book" styleClass="px-5 py-3 font-bold border-none"
               [style]="{'background': 'var(--ct-accent-light)', 'color': 'var(--ct-gray-900)', 'font-size': '0.875rem'}"></p-button>
@@ -166,20 +166,20 @@
   <footer class="footer bg-gray-900 border-top-1 border-white-alpha-10 pt-8 pb-4">
     <div class="ct-container">
       <div class="grid pb-6">
-        <div class="col-12 md:col-4">
-          <div class="footer-brand mb-4">
+        <div class="col-12 md:col-4 mb-4 md:mb-0">
+          <div class="footer-brand mb-4 flex align-items-center justify-content-center md:justify-content-start">
             <i class="pi pi-shield ct-gradient-text mr-2" style="font-size: 1.5rem"></i>
             <span class="text-xl font-bold text-white">Ceramic Grade</span>
           </div>
-          <p class="text-gray-500 text-sm max-w-15rem mb-4">Delivering premium, precision-cut ceramic window tinting
+          <p class="text-gray-500 text-sm max-w-15rem mb-4 mx-auto md:mx-0 text-center md:text-left">Delivering premium, precision-cut ceramic window tinting
             excellence since 2015.</p>
-          <div class="social-links flex gap-3">
+          <div class="social-links flex gap-3 justify-content-center md:justify-content-start">
             <a href="#" class="social-icon"><i class="pi pi-facebook" style="color: grey"></i></a>
             <a href="#" class="social-icon"><i class="pi pi-instagram" style="color: grey"></i></a>
             <a href="#" class="social-icon"><i class="pi pi-twitter" style="color: grey"></i></a>
           </div>
         </div>
-        <div class="col-12 md:col-2">
+        <div class="col-6 md:col-2 text-center md:text-left">
           <h5 class="text-white font-bold mb-4">Services</h5>
           <ul class="list-none p-0 footer-links">
             <li class="mb-2"><a href="#">Ceramic Tint</a></li>
@@ -188,7 +188,7 @@
             <li class="mb-2"><a href="#">Headlight Film</a></li>
           </ul>
         </div>
-        <div class="col-12 md:col-2">
+        <div class="col-6 md:col-2 text-center md:text-left">
           <h5 class="text-white font-bold mb-4">Quick Links</h5>
           <ul class="list-none p-0 footer-links">
             <li class="mb-2"><a href="/book">Book Now</a></li>
@@ -197,7 +197,7 @@
             <li class="mb-2"><a href="#">Privacy Policy</a></li>
           </ul>
         </div>
-        <div class="col-12 md:col-4">
+        <div class="col-12 md:col-4 mt-4 md:mt-0 text-center md:text-left">
           <h5 class="text-white font-bold mb-4">Contact Us</h5>
           <ul class="list-none p-0 text-gray-500 text-sm">
             <li class="mb-3 flex align-items-center"><i class="pi pi-map-marker mr-3"

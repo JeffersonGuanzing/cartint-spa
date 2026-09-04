@@ -318,6 +318,43 @@ input:-webkit-autofill:active {
 }
 
 /* ============================================
+   Responsive Utilities & Breakpoints
+   ============================================ */
+$ct-breakpoint-sm: 576px;
+$ct-breakpoint-md: 768px;
+$ct-breakpoint-lg: 992px;
+$ct-breakpoint-xl: 1280px;
+
+@media (max-width: 768px) {
+  body {
+    font-size: 15px;
+  }
+
+  .ct-container {
+    padding: 0 1rem;
+  }
+
+  .p-dialog {
+    width: 90vw !important;
+    max-width: 90vw !important;
+  }
+
+  .p-toast {
+    width: 90vw !important;
+  }
+}
+
+@media (max-width: 576px) {
+  body {
+    font-size: 14px;
+  }
+
+  .ct-container {
+    padding: 0 0.75rem;
+  }
+}
+
+/* ============================================
    Accent Button (shared across booking flow)
    ============================================ */
 .p-button-accent {

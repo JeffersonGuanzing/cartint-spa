@@ -44,3 +44,30 @@
     flex-shrink: 0;
   }
 }
+
+/* ============================================
+   Mobile Responsive Styles
+   ============================================ */
+@media (max-width: 768px) {
+  .page-header {
+    margin-bottom: 1rem;
+
+    &__content {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__title {
+      font-size: 1.375rem;
+    }
+
+    &__subtitle {
+      font-size: 0.875rem;
+    }
+
+    &__actions {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+  }
+}
