@@ -4,14 +4,8 @@ import { ValidatorFn } from '@angular/forms';
 export type ModalMode = 'create' | 'update' | 'read';
 
 export type FieldType =
-  | 'text'
-  | 'number'
-  | 'textarea'
-  | 'dropdown'
-  | 'switch'
-  | 'currency'
-  | 'date'
-  | 'time';
+  | 'text' | 'number' | 'textarea' | 'dropdown'
+  | 'switch' | 'currency' | 'date' | 'time' | 'year';
 
 export interface ModalField {
   key: string; // matches your form control name & data key
@@ -22,6 +16,7 @@ export interface ModalField {
   options?: { label: string; value: any }[]; // for dropdowns
   colClass?: string; // PrimeFlex col class, default 'col-12'
   currencyCode?: string; // for type='currency', default 'USD'
+  readonly: boolean;
 }
 
 export interface CrudModalConfig<T = any> {

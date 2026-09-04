@@ -1,1 +1,23 @@
-<p>saved-vehicles works!</p>
+<app-page-header
+  title="Vehicles"
+  subtitle="View and manage customer vehicles"
+  [breadcrumbs]="breadcrumbs"
+>
+  <p-button
+    label="Add Vehicle"
+    icon="pi pi-plus"
+    rounded="true"
+    size="small"
+    (onClick)="onAdd()"
+  ></p-button>
+</app-page-header>
+
+<div class="mt-4">
+  <app-data-table
+    [data]="vehicles"
+    [columns]="columns"
+    [actions]="actions"
+    [globalFilterFields]="['make', 'model', 'license_plate', 'customer_name']"
+    (rowAction)="onRowAction($event)"
+  ></app-data-table>
+</div>

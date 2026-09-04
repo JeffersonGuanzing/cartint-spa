@@ -38,7 +38,9 @@ export const GET_BOOKING_SINGLE = gql`
       total_amount
       deposit_amount
       created_at
-
+      employee_id
+      notes
+      cancellation_reason
       customer {
         first_name
         last_name
@@ -71,7 +73,7 @@ export const GET_BOOKING_PAGINATED = gql`
         total_amount
         deposit_amount
         created_at
-
+        employee_id
         customer {
           first_name
           last_name

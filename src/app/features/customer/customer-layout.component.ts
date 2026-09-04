@@ -9,7 +9,7 @@ import { ButtonModule } from 'primeng/button';
   selector: 'app-customer-layout',
   imports: [SidebarNavComponent, RouterModule, CommonModule, ButtonModule],
   templateUrl: './customer-layout.component.html',
-  styleUrl: './customer-layout.component.scss'
+  styleUrl: './customer-layout.component.scss',
 })
 export class CustomerLayoutComponent {
   sidebarCollapsed = false;
@@ -17,9 +17,27 @@ export class CustomerLayoutComponent {
 
   menuItems: MenuItem[] = [
     // { label: 'Dashboard', icon: 'pi pi-home', routerLink: '/customer/dashboard' },
-    { label: 'My Profile', icon: 'pi pi-user', routerLink: '/customer/account-management' },
-    { label: 'Booking History', icon: 'pi pi-history', routerLink: '/customer/booking-history' },
-    { label: 'Saved Vehicles', icon: 'pi pi-heart', routerLink: '/customer/saved-vehicles' },
+    {
+      label: 'My Profile',
+      icon: 'pi pi-user',
+      routerLink: '/customer/dashboard',
+    },
+    {
+      label: 'Book Now',
+      icon: 'pi pi-calendar-plus',
+      routerLink: '/book',
+      styleClass: 'sidebar-cta-item',
+    },
+    {
+      label: 'Booking History',
+      icon: 'pi pi-history',
+      routerLink: '/customer/booking-history',
+    },
+    {
+      label: 'Saved Vehicles',
+      icon: 'pi pi-heart',
+      routerLink: '/customer/saved-vehicles',
+    },
   ];
 
   toggleSidebar() {

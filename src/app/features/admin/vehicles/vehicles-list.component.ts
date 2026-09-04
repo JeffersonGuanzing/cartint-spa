@@ -3,7 +3,12 @@ import { CommonModule } from '@angular/common';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { ButtonModule } from 'primeng/button';
-import { ColumnDef, ActionDef, Breadcrumb, RowActionEvent } from '../../../shared/components/index';
+import {
+  ColumnDef,
+  ActionDef,
+  Breadcrumb,
+  RowActionEvent,
+} from '../../../shared/components/index';
 import { v4 as uuidv4 } from 'uuid';
 import { CrudModalService } from '../../../shared/components/crud-modal/crud-modal.service';
 import { VehicleApi } from './vehicle.api';
@@ -15,12 +20,16 @@ import { SortEnumType } from '../../../graphql/graphql';
 @Component({
   selector: 'app-vehicles-list',
   standalone: true,
-  imports: [CommonModule, PageHeaderComponent, DataTableComponent, ButtonModule],
+  imports: [
+    CommonModule,
+    PageHeaderComponent,
+    DataTableComponent,
+    ButtonModule,
+  ],
   templateUrl: './vehicles-list.component.html',
-  styleUrl: './vehicles-list.component.scss'
+  styleUrl: './vehicles-list.component.scss',
 })
 export class VehiclesListComponent implements OnInit {
-
   vehicles: any[] = [];
   vehicleTypes: any[] = [];
   customers: any[] = [];
@@ -31,8 +40,8 @@ export class VehiclesListComponent implements OnInit {
   constructor(
     private _vehicleApi: VehicleApi,
     private _customerApi: CustomerApi,
-    private _crudModal: CrudModalService
-  ) { }
+    private _crudModal: CrudModalService,
+  ) {}
 
   ngOnInit(): void {
     this.getVehicles();
@@ -42,7 +51,7 @@ export class VehiclesListComponent implements OnInit {
 
   breadcrumbs: Breadcrumb[] = [
     { label: 'Admin', route: '/admin' },
-    { label: 'Vehicles' }
+    { label: 'Vehicles' },
   ];
 
   columns: ColumnDef[] = [
@@ -57,7 +66,7 @@ export class VehiclesListComponent implements OnInit {
 
   actions: ActionDef[] = [
     { label: 'Edit', icon: 'pi pi-pencil', severity: 'info' },
-    { label: 'View', icon: 'pi pi-eye', severity: 'secondary' }
+    { label: 'View', icon: 'pi pi-eye', severity: 'secondary' },
   ];
 
   private getVehicleFields(): any[] {
@@ -67,9 +76,9 @@ export class VehiclesListComponent implements OnInit {
         label: 'Customer',
         type: 'dropdown' as const,
         validators: [Validators.required],
-        options: this.customers.map(c => ({
+        options: this.customers.map((c) => ({
           label: `${c.first_name} ${c.last_name}`,
-          value: c.guid
+          value: c.guid,
         })),
         colClass: 'col-12',
       },
@@ -113,12 +122,12 @@ export class VehiclesListComponent implements OnInit {
         label: 'Vehicle Type',
         type: 'dropdown' as const,
         validators: [Validators.required],
-        options: this.vehicleTypes.map(t => ({
+        options: this.vehicleTypes.map((t) => ({
           label: t.type_name,
-          value: t.guid
+          value: t.guid,
         })),
         colClass: 'col-12 md:col-6',
-      }
+      },
     ];
   }
 
@@ -169,28 +178,31 @@ export class VehiclesListComponent implements OnInit {
   }
 
   getVehicles(): void {
-    this._vehicleApi.getPaginatedVehicle(
-      this.skip,
-      this.take,
-      undefined,
-      [{ created_at: SortEnumType.Desc }]
-    ).subscribe((res: any) => {
-      this.vehicles = (res.data?.vehiclePaginated?.items || []).map((e: any) => ({
-        ...e,
-        type_name: e.vehicle_type?.type_name ?? 'N/A',
-        customer_name: e.customer ? `${e.customer.first_name} ${e.customer.last_name}` : 'Unknown Customer'
-      }));
-    });
+    this._vehicleApi
+      .getPaginatedVehicle(this.skip, this.take, undefined, [
+        { created_at: SortEnumType.Desc },
+      ])
+      .subscribe((res: any) => {
+        this.vehicles = (res.data?.vehiclePaginated?.items || []).map(
+          (e: any) => ({
+            ...e,
+            type_name: e.vehicle_type?.type_name ?? 'N/A',
+            customer_name: e.customer
+              ? `${e.customer.first_name} ${e.customer.last_name}`
+              : 'Unknown Customer',
+          }),
+        );
+      });
   }
 
   getVehicleTypes(): void {
-    this._vehicleApi.getAllVehicleType().subscribe(res => {
+    this._vehicleApi.getAllVehicleType().subscribe((res) => {
       this.vehicleTypes = res;
     });
   }
 
   getCustomers(): void {
-    this._customerApi.getAllCustomers().subscribe(res => {
+    this._customerApi.getAllCustomers().subscribe((res) => {
       this.customers = res;
     });
   }

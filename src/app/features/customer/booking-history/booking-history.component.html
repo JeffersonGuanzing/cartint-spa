@@ -1,1 +1,16 @@
-<p>booking-history works!</p>
+<app-page-header
+  title="Bookings Management"
+  subtitle="Manage and track all your car tinting appointments"
+  [breadcrumbs]="breadcrumbs"
+>
+</app-page-header>
+
+<div class="bookings-content">
+  <app-data-table
+    [data]="bookings"
+    [columns]="columns"
+    [actions]="actions"
+    [globalFilterFields]="['customer_name', 'service_location', 'status']"
+    (rowAction)="onRowAction($event)"
+  ></app-data-table>
+</div>

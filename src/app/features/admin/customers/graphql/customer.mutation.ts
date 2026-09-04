@@ -13,7 +13,7 @@ export const ADD_CUSTOMER = gql`
 `;
 
 export const UPDATE_CUSTOMER = gql`
-  mutation UpdateCustomers($input: CustomersDtoInput!) {
+  mutation UpdateCustomers($input: CustomersDTOInput!) {
     updateCustomers(input: $input) {
       _success
       _returnData

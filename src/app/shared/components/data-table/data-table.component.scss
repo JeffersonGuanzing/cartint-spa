@@ -75,3 +75,41 @@
     background: #f8fafc !important;
   }
 }
+
+/* ============================================
+   Mobile Responsive Styles
+   ============================================ */
+@media (max-width: 768px) {
+  .data-table-toolbar {
+    padding: 0.75rem 1rem;
+
+    .data-table-search {
+      min-width: auto;
+      width: 100%;
+    }
+  }
+
+  .data-table-wrapper {
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  ::ng-deep {
+    .p-datatable {
+      font-size: 0.8125rem;
+
+      .p-datatable-thead > tr > th,
+      .p-datatable-tbody > tr > td {
+        padding: 0.5rem 0.75rem !important;
+        white-space: nowrap;
+      }
+
+      .p-paginator {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 0.5rem !important;
+      }
+    }
+  }
+}

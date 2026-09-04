@@ -24,3 +24,27 @@
   padding-top: 1.5rem;
   margin-top: 0.5rem;
 }
+
+/* ============================================
+   Mobile Responsive Styles
+   ============================================ */
+@media (max-width: 768px) {
+  .booking-form {
+    padding: 0;
+
+    .field {
+      margin-bottom: 1rem;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1rem;
+
+    button {
+      width: 100%;
+    }
+  }
+}

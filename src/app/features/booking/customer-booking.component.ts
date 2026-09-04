@@ -1,22 +1,26 @@
 import { Component, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
-import {
-  Services,
-  Vehicle_Types
-} from '../../graphql/graphql';
+import { DialogModule } from 'primeng/dialog';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
+import { Services, Vehicle_Types, Vehicles } from '../../graphql/graphql';
 import { ServicesApi } from '../admin/services/services.api';
 import { VehicleApi } from '../admin/vehicles/vehicle.api';
 import { BookingApi } from './booking.api';
 import { v4 as uuidv4 } from 'uuid';
+import { KeycloakAuthService } from '../../core/auth/keycloak-auth.service';
+import { BookingStateService } from './booking-state.service';
+import { firstValueFrom } from 'rxjs';
+import { CardModule } from 'primeng/card';
 
 interface TimeSlot {
   time: string;
-  period: 'morning' | 'afternoon' | 'evening';
+  period: 'morning' | 'afternoon';
   available: boolean;
 }
 
@@ -29,25 +33,148 @@ interface TimeSlot {
     RouterModule,
     ButtonModule,
     InputTextModule,
-    DropdownModule
+    DropdownModule,
+    CardModule,
+    DialogModule,
+    ToastModule,
   ],
   templateUrl: './customer-booking.component.html',
-  styleUrl: './customer-booking.component.scss'
+  styleUrl: './customer-booking.component.scss',
+  providers: [MessageService],
 })
 export class CustomerBookingComponent implements OnInit {
-
   isSubmitting = signal<boolean>(false);
+  isLoggedInCustomer = false;
+  customerVehicles: Vehicles[] = [];
+  selectedVehicleGuid: string | null = null;
+  isAddingVehicle = false;
+  isSavingNewVehicle = false;
+  newVehicleMake = '';
+  newVehicleModel = '';
+  newVehicleYear: number | null = null;
+  newVehicleColor = '';
+  newVehicleLicensePlate = '';
+  newVehicleTypeId: string | null = null;
+
+  // Auth dialog and UX state
+  showAuthDialog = false;
+  slotErrorMessage: string | null = null;
+  pendingRestoreBanner = false;
+  private idempotencyKey: string = uuidv4();
 
   constructor(
     private _servicesApi: ServicesApi,
     private _vehicleTypes: VehicleApi,
     private _bookingApi: BookingApi,
-    private router: Router
-  ) { }
+    private router: Router,
+    private route: ActivatedRoute,
+    private _authService: KeycloakAuthService,
+    private _bookingState: BookingStateService,
+    private messageService: MessageService,
+  ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    this.isLoggedInCustomer = await this._authService.isLoggedIn();
     this.getServices();
     this.getVehicleTypes();
+
+    if (this.isLoggedInCustomer) {
+      this.getCustomerVehicles();
+    }
+
+    // Restore pending booking state (survives refresh and auth redirect)
+    this.restorePendingState();
+
+    // Watch auth success to refresh login state when returning from login
+    this._authService.authSucess$.subscribe(async (success) => {
+      if (success) {
+        this.isLoggedInCustomer = await this._authService.isLoggedIn();
+        if (this.isLoggedInCustomer) {
+          this.getCustomerVehicles();
+        }
+        // If user returns with resume=true, keep them on confirm step
+        const resume = this.route.snapshot.queryParamMap.get('resume');
+        if (resume === 'true') {
+          this.restorePendingState();
+        }
+      }
+    });
+  }
+
+  private restorePendingState(): void {
+    // Migrate old shape if needed
+    const migrated = this._bookingState.migrateIfNeeded();
+    const pending = migrated ?? this._bookingState.loadPending();
+    if (!pending) return;
+
+    const resume = this.route.snapshot.queryParamMap.get('resume');
+    // Also restore on refresh regardless of query param - spec: Page refresh restores selections
+    const shouldRestore = resume === 'true' || !!pending;
+    if (!shouldRestore) return;
+
+    // Validate pending not expired
+    const validation = this._bookingState.validatePending(pending);
+    if (!validation.valid) {
+      this._bookingState.clearPending();
+      return;
+    }
+
+    this.selectedServiceIndex.set(pending.serviceId);
+    this.selectedVehicleTypeIndex.set(pending.vehicleTypeId);
+    this.selectedVehicleGuid = pending.selectedVehicleGuid ?? null;
+    this.vehicleMake = pending.vehicleMake ?? '';
+    this.vehicleModel = pending.vehicleModel ?? '';
+    this.vehicleYear = pending.vehicleYear ?? null;
+    this.bookingNotes = pending.bookingNotes ?? '';
+    if (pending.selectedDate) {
+      // Reconstruct Date from YYYY-MM-DD
+      const [y, m, d] = pending.selectedDate.split('-').map(Number);
+      this.selectedDate.set(new Date(y, m - 1, d));
+      // Ensure calendar shows that month
+      this.currentMonth.set(new Date(y, m - 1, 1));
+    }
+    if (pending.selectedTimeSlot) {
+      this.selectedTimeSlot.set(pending.selectedTimeSlot);
+    }
+    this.currentStep.set(pending.currentStep ?? 3);
+    this.idempotencyKey = pending.idempotencyKey ?? uuidv4();
+    this.pendingRestoreBanner = true;
+
+    // Auto-hide banner after 5s
+    setTimeout(() => (this.pendingRestoreBanner = false), 5000);
+  }
+
+  private persistPendingState(): void {
+    const selDate = this.selectedDate();
+    const dateStr = selDate
+      ? `${selDate.getFullYear()}-${String(selDate.getMonth() + 1).padStart(2, '0')}-${String(selDate.getDate()).padStart(2, '0')}`
+      : null;
+
+    // Only persist if at least service selected (avoid empty pending)
+    if (!this.selectedServiceIndex() && !dateStr && !this.selectedTimeSlot()) {
+      return;
+    }
+
+    const pending = {
+      serviceId: this.selectedServiceIndex(),
+      vehicleTypeId: this.selectedVehicleTypeIndex(),
+      selectedVehicleGuid: this.selectedVehicleGuid,
+      vehicleMake: this.vehicleMake,
+      vehicleModel: this.vehicleModel,
+      vehicleYear: this.vehicleYear,
+      bookingNotes: this.bookingNotes,
+      selectedDate: dateStr,
+      selectedTimeSlot: this.selectedTimeSlot(),
+      totalAmount: this.estimatedTotal,
+      idempotencyKey: this.idempotencyKey,
+      currentStep: this.currentStep(),
+      createdAt: this._bookingState.loadPending()?.createdAt ?? Date.now(),
+      estimatedTotal: this.estimatedTotal,
+    };
+    this._bookingState.savePending(pending as any);
+    // Also keep return URL safe
+    this._bookingState.setReturnUrl('/book?resume=true');
+    this._authService.setAuthReturnUrl('/book?resume=true');
   }
 
   Math = Math;
@@ -71,7 +198,7 @@ export class CustomerBookingComponent implements OnInit {
     { label: 'Service', icon: 'pi pi-list' },
     { label: 'Vehicle', icon: 'pi pi-car' },
     { label: 'Schedule', icon: 'pi pi-calendar' },
-    { label: 'Confirm', icon: 'pi pi-check' }
+    { label: 'Confirm', icon: 'pi pi-check' },
   ];
 
   readonly yearOptions: { label: string; value: number }[] = Array.from(
@@ -79,7 +206,7 @@ export class CustomerBookingComponent implements OnInit {
     (_, i) => {
       const y = new Date().getFullYear() + 1 - i;
       return { label: String(y), value: y };
-    }
+    },
   );
 
   readonly timeSlots: TimeSlot[] = [
@@ -88,20 +215,20 @@ export class CustomerBookingComponent implements OnInit {
     { time: '11:00 AM', period: 'morning', available: false },
     { time: '01:00 PM', period: 'afternoon', available: true },
     { time: '02:30 PM', period: 'afternoon', available: true },
-    { time: '04:00 PM', period: 'afternoon', available: true },
-    { time: '05:30 PM', period: 'evening', available: true },
-    { time: '07:00 PM', period: 'evening', available: false },
-    { time: '08:30 PM', period: 'evening', available: true }
   ];
 
   get selectedService(): Services | null {
     const guid = this.selectedServiceIndex();
-    return guid !== null ? this.services.find(s => s.guid === guid) ?? null : null;
+    return guid !== null
+      ? (this.services.find((s) => s.guid === guid) ?? null)
+      : null;
   }
 
   get selectedVehicleType(): Vehicle_Types | null {
     const guid = this.selectedVehicleTypeIndex();
-    return guid !== null ? this.vehicleTypes1.find(s => s.guid === guid) ?? null : null;
+    return guid !== null
+      ? (this.vehicleTypes1.find((s) => s.guid === guid) ?? null)
+      : null;
   }
 
   get estimatedTotal(): number {
@@ -113,14 +240,24 @@ export class CustomerBookingComponent implements OnInit {
   }
 
   get formattedTotal(): string {
-    return '₱' + this.estimatedTotal.toLocaleString('en-PH', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    return (
+      '₱' +
+      this.estimatedTotal.toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    );
   }
 
   get selectedServiceName(): string {
     return this.selectedService?.name ?? '—';
+  }
+
+  get vehicleTypeOptions(): { label: string; value: string }[] {
+    return (this.vehicleTypes1 || []).map((vehicleType) => ({
+      label: vehicleType.type_name,
+      value: vehicleType.guid,
+    }));
   }
 
   get selectedVehicleLabel(): string {
@@ -140,7 +277,7 @@ export class CustomerBookingComponent implements OnInit {
     const dateStr = d.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
-      year: 'numeric'
+      year: 'numeric',
     });
     return t ? `${dateStr} • ${t}` : dateStr;
   }
@@ -168,7 +305,14 @@ export class CustomerBookingComponent implements OnInit {
     return ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
   }
 
-  get calendarDays(): { day: number; currentMonth: boolean; isToday: boolean; isPast: boolean; isWeekend: boolean; date: Date }[] {
+  get calendarDays(): {
+    day: number;
+    currentMonth: boolean;
+    isToday: boolean;
+    isPast: boolean;
+    isWeekend: boolean;
+    date: Date;
+  }[] {
     const current = this.currentMonth();
     const year = current.getFullYear();
     const month = current.getMonth();
@@ -181,7 +325,14 @@ export class CustomerBookingComponent implements OnInit {
     let startDow = firstDay.getDay() - 1;
     if (startDow < 0) startDow = 6;
 
-    const days: { day: number; currentMonth: boolean; isToday: boolean; isPast: boolean; isWeekend: boolean; date: Date }[] = [];
+    const days: {
+      day: number;
+      currentMonth: boolean;
+      isToday: boolean;
+      isPast: boolean;
+      isWeekend: boolean;
+      date: Date;
+    }[] = [];
 
     // Previous month padding
     const prevLastDay = new Date(year, month, 0).getDate();
@@ -193,7 +344,7 @@ export class CustomerBookingComponent implements OnInit {
         isToday: false,
         isPast: d < today,
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
-        date: d
+        date: d,
       });
     }
 
@@ -206,7 +357,7 @@ export class CustomerBookingComponent implements OnInit {
         isToday: d.getTime() === today.getTime(),
         isPast: d < today,
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
-        date: d
+        date: d,
       });
     }
 
@@ -220,7 +371,7 @@ export class CustomerBookingComponent implements OnInit {
         isToday: false,
         isPast: false,
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
-        date: d
+        date: d,
       });
     }
 
@@ -230,14 +381,23 @@ export class CustomerBookingComponent implements OnInit {
   isDaySelected(date: Date): boolean {
     const sel = this.selectedDate();
     if (!sel) return false;
-    return sel.getFullYear() === date.getFullYear() &&
+    return (
+      sel.getFullYear() === date.getFullYear() &&
       sel.getMonth() === date.getMonth() &&
-      sel.getDate() === date.getDate();
+      sel.getDate() === date.getDate()
+    );
   }
 
-  selectDay(day: { day: number; currentMonth: boolean; isPast: boolean; date: Date }): void {
+  selectDay(day: {
+    day: number;
+    currentMonth: boolean;
+    isPast: boolean;
+    date: Date;
+  }): void {
     if (day.isPast || !day.currentMonth) return;
     this.selectedDate.set(day.date);
+    this.slotErrorMessage = null;
+    this.persistPendingState();
   }
 
   prevMonth(): void {
@@ -252,78 +412,262 @@ export class CustomerBookingComponent implements OnInit {
 
   selectService(index: string): void {
     this.selectedServiceIndex.set(index);
+    this.persistPendingState();
   }
 
   selectVehicleType(index: string): void {
     this.selectedVehicleTypeIndex.set(index);
+    this.selectedVehicleGuid = null;
+    this.persistPendingState();
+  }
+
+  selectCustomerVehicle(vehicle: any): void {
+    this.selectedVehicleGuid = vehicle.guid;
+    this.selectedVehicleTypeIndex.set(vehicle.vehicle_type?.guid ?? null);
+    this.persistPendingState();
+  }
+
+  toggleAddVehicleForm(): void {
+    this.isAddingVehicle = !this.isAddingVehicle;
+  }
+
+  cancelAddVehicle(): void {
+    this.isAddingVehicle = false;
+    this.resetNewVehicleForm();
+  }
+
+  async addNewVehicle(): Promise<void> {
+    const make = this.newVehicleMake.trim();
+    const model = this.newVehicleModel.trim();
+    const color = this.newVehicleColor.trim();
+    const licensePlate = this.newVehicleLicensePlate.trim();
+
+    if (!make || !model || !color || !licensePlate || !this.newVehicleTypeId) {
+      return;
+    }
+
+    this.isSavingNewVehicle = true;
+
+    const payload = {
+      guid: uuidv4(),
+      make,
+      model,
+      year: this.newVehicleYear ?? undefined,
+      color,
+      license_plate: licensePlate,
+      vehicle_type_id: this.newVehicleTypeId,
+    };
+
+    try {
+      await firstValueFrom(this._vehicleTypes.addVehicle(payload));
+      this.getCustomerVehicles();
+      this.selectedVehicleGuid = payload.guid;
+      this.selectedVehicleTypeIndex.set(this.newVehicleTypeId);
+      this.isAddingVehicle = false;
+      this.resetNewVehicleForm();
+      this.persistPendingState();
+    } catch (error) {
+      console.error('Unable to add vehicle', error);
+    } finally {
+      this.isSavingNewVehicle = false;
+    }
+  }
+
+  private resetNewVehicleForm(): void {
+    this.newVehicleMake = '';
+    this.newVehicleModel = '';
+    this.newVehicleYear = null;
+    this.newVehicleColor = '';
+    this.newVehicleLicensePlate = '';
+    this.newVehicleTypeId = null;
   }
 
   selectTime(slot: TimeSlot): void {
     if (!slot.available) return;
     this.selectedTimeSlot.set(slot.time);
+    this.slotErrorMessage = null;
+    this.persistPendingState();
   }
 
   nextStep(): void {
     if (this.canProceed && this.currentStep() < 4) {
       this.currentStep.set(this.currentStep() + 1);
+      this.persistPendingState();
     }
   }
 
   prevStep(): void {
     if (this.currentStep() > 1) {
       this.currentStep.set(this.currentStep() - 1);
+      this.persistPendingState();
     }
   }
 
   goToStep(step: number): void {
     if (step < this.currentStep()) {
       this.currentStep.set(step);
+      this.persistPendingState();
     }
   }
 
-  confirmBooking(): void {
+  // Auth dialog actions
+  openAuthDialog(): void {
+    this.persistPendingState();
+    this.showAuthDialog = true;
+  }
+
+  closeAuthDialog(): void {
+    this.showAuthDialog = false;
+    // Pending remains available for cancelled auth
+  }
+
+  goToRegister(): void {
+    this.persistPendingState();
+    this.showAuthDialog = false;
+    this._bookingState.setReturnUrl('/book?resume=true');
+    this._authService.setAuthReturnUrl('/book?resume=true');
+    this.router.navigate(['/register'], { queryParams: { returnUrl: '/book?resume=true' } });
+  }
+
+  goToLogin(): void {
+    this.persistPendingState();
+    this.showAuthDialog = false;
+    this._authService.loginWithReturnUrl('/book?resume=true');
+  }
+
+  private validateSlotAvailable(slotTime: string | null, selDate: Date | null): boolean {
+    if (!slotTime || !selDate) return false;
+    const slot = this.timeSlots.find((s) => s.time === slotTime);
+    if (!slot || !slot.available) return false;
+    // Check date not in past
+    const today = new Date(); today.setHours(0,0,0,0);
+    const check = new Date(selDate); check.setHours(0,0,0,0);
+    if (check < today) return false;
+    return true;
+  }
+
+  async confirmBooking(): Promise<void> {
+    if (this.isSubmitting()) return;
+
     const selDate = this.selectedDate();
     const serviceDateStr = selDate
       ? `${selDate.getFullYear()}-${String(selDate.getMonth() + 1).padStart(2, '0')}-${String(selDate.getDate()).padStart(2, '0')}`
       : null;
     const timeSlot = this.selectedTimeSlot();
 
+    // Validate service, vehicle, price, date, time slot before submission
+    if (!this.selectedServiceIndex() || !this.selectedVehicleTypeIndex() || !selDate || !timeSlot) {
+      this.messageService.add({ severity: 'warn', summary: 'Incomplete booking', detail: 'Please complete all booking steps.' });
+      return;
+    }
+
+    if (!this.validateSlotAvailable(timeSlot, selDate)) {
+      this.slotErrorMessage = 'This time slot is no longer available. Please choose another date or time.';
+      this.messageService.add({ severity: 'error', summary: 'Slot unavailable', detail: this.slotErrorMessage });
+      this.currentStep.set(3);
+      this.persistPendingState();
+      return;
+    }
+
+    // Check authentication - must be required only at confirm
+    const isLoggedIn = await this._authService.isLoggedIn();
+    if (!isLoggedIn) {
+      this.persistPendingState();
+      this.showAuthDialog = true;
+      return;
+    }
+
+    // Prevent duplicate submissions
+    this.isSubmitting.set(true);
+
     const notesStr = [
       `Vehicle: ${this.vehicleYear || ''} ${this.vehicleMake} ${this.vehicleModel}`.trim(),
-      this.bookingNotes ? `Notes: ${this.bookingNotes}` : ''
-    ].filter(Boolean).join(' | ');
+      this.bookingNotes ? `Notes: ${this.bookingNotes}` : '',
+    ]
+      .filter(Boolean)
+      .join(' | ');
 
-    const bookingInput = {
-      guid: uuidv4(),
+    // Do NOT send customer_id - backend derives from authenticated token
+    const bookingInput: any = {
+      guid: this.idempotencyKey,
       notes: notesStr,
       longitude: 0,
       latitude: 0,
       service_date: serviceDateStr,
       service_time: this.parseTimeSlotTo24h(timeSlot),
-      total_amount: this.estimatedTotal
+      total_amount: this.estimatedTotal,
     };
 
-    const pendingBooking = {
-      bookingInput,
-      serviceId: this.selectedServiceIndex(),
-      vehicleTypeId: this.selectedVehicleTypeIndex(),
-      estimatedTotal: this.estimatedTotal
-    };
+    try {
+      const bookingResult: any = await firstValueFrom(
+        this._bookingApi.createBooking(bookingInput),
+      );
 
-    sessionStorage.setItem('pendingBooking', JSON.stringify(pendingBooking));
-    this.router.navigate(['/register']);
+      // Handle backend validation errors for expired/unavailable slots
+      const success = bookingResult?.data?.createBooking?._success;
+      const code = bookingResult?.data?.createBooking?.code;
+      if (!success) {
+        const message: string = bookingResult?.data?.createBooking?.message ?? 'Booking failed';
+        // If slot expired or unavailable, return to schedule step
+        if (code === 409 || /slot|unavailable|expired|conflict/i.test(message)) {
+          this.slotErrorMessage = message || 'Selected time slot is no longer available.';
+          this.messageService.add({ severity: 'error', summary: 'Slot unavailable', detail: this.slotErrorMessage });
+          this.currentStep.set(3);
+          this.isSubmitting.set(false);
+          return;
+        }
+        throw new Error(message);
+      }
+
+      const bookingId = bookingResult?.data?.createBooking?.data?.guid ?? this.idempotencyKey;
+
+      if (bookingId) {
+        const bookingServiceInput = {
+          guid: uuidv4(),
+          booking_id: bookingId,
+          service_id: this.selectedServiceIndex(),
+          vehicle_type_id: this.selectedVehicleTypeIndex(),
+          unit_price: this.estimatedTotal,
+          subtotal: this.estimatedTotal,
+          quantity: 1,
+        };
+
+        const svcResult: any = await firstValueFrom(
+          this._bookingApi.createBookingServices(bookingServiceInput),
+        );
+        // If secondary fails but primary succeeded, still consider success
+      }
+
+      // Clear pending state after success and navigate to success
+      this._bookingState.clearPending();
+      this._bookingState.clearReturnUrl();
+      this._authService.consumeAuthReturnUrl();
+      // Generate fresh key for next booking
+      this.idempotencyKey = uuidv4();
+      this.currentStep.set(4);
+      this.messageService.add({ severity: 'success', summary: 'Booking confirmed', detail: 'Your appointment has been scheduled.' });
+      // Optionally auto-redirect to booking history after short delay
+      setTimeout(() => this.router.navigate(['/customer/booking-history']), 2000);
+    } catch (error: any) {
+      console.error('Booking failed', error);
+      const errMsg = error?.message ?? 'Failed to create booking. Please try again.';
+      // Handle expired slot from network error shape
+      if (/slot|unavailable|expired/i.test(errMsg)) {
+        this.slotErrorMessage = errMsg;
+        this.currentStep.set(3);
+      }
+      this.messageService.add({ severity: 'error', summary: 'Booking failed', detail: errMsg });
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
   get morningSlots(): TimeSlot[] {
-    return this.timeSlots.filter(s => s.period === 'morning');
+    return this.timeSlots.filter((s) => s.period === 'morning');
   }
 
   get afternoonSlots(): TimeSlot[] {
-    return this.timeSlots.filter(s => s.period === 'afternoon');
-  }
-
-  get eveningSlots(): TimeSlot[] {
-    return this.timeSlots.filter(s => s.period === 'evening');
+    return this.timeSlots.filter((s) => s.period === 'afternoon');
   }
 
   formatDuration(minutes: number): string {
@@ -332,16 +676,25 @@ export class CustomerBookingComponent implements OnInit {
   }
 
   getServices() {
-    this._servicesApi.getAllServices(
-    ).subscribe((res: any) => {
+    this._servicesApi.getAllServices().subscribe((res: any) => {
       this.services = res;
     });
   }
 
   getVehicleTypes() {
-    this._vehicleTypes.getAllVehicleType(
-    ).subscribe((res: any) => {
+    this._vehicleTypes.getAllVehicleType().subscribe((res: any) => {
       this.vehicleTypes1 = res;
+      // After vehicle types loaded, ensure selectedVehicleType persists correctly and total recomputed
+      this.persistPendingState();
+    });
+  }
+
+  getCustomerVehicles() {
+    this._vehicleTypes.getAllVehicle().subscribe((res: any) => {
+      const uid = this._authService.getUserId();
+      this.customerVehicles = (res || []).filter(
+        (vehicle: any) => vehicle.customer_id === uid,
+      );
     });
   }
 
