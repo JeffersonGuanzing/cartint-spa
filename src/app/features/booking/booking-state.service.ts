@@ -8,6 +8,8 @@ export interface PendingBooking {
   vehicleModel?: string;
   vehicleYear?: number | null;
   bookingNotes?: string;
+  serviceLocation?: string;
+  service_location?: string;
   selectedDate: string | null; // YYYY-MM-DD
   selectedTimeSlot: string | null;
   totalAmount?: number;
@@ -186,6 +188,8 @@ export class BookingStateService {
         vehicleModel: parsed.vehicleModel ?? parsed.vehicle_model ?? '',
         vehicleYear: parsed.vehicleYear ?? parsed.vehicle_year ?? null,
         bookingNotes: parsed.bookingNotes ?? parsed.booking_notes ?? parsed.notes ?? '',
+        serviceLocation: parsed.serviceLocation ?? parsed.service_location ?? parsed.serviceLocation ?? '',
+        service_location: parsed.service_location ?? parsed.serviceLocation ?? '',
         selectedDate: parsed.selectedDate ?? parsed.selected_date ?? parsed.service_date ?? null,
         selectedTimeSlot: parsed.selectedTimeSlot ?? parsed.selected_time_slot ?? parsed.service_time ?? null,
         totalAmount: parsed.totalAmount ?? parsed.total_amount ?? parsed.estimatedTotal ?? 0,

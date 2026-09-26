@@ -14,26 +14,30 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  align-items: start;
+  align-items: stretch;
   margin-bottom: 20px;
 }
 
-/* Card shell – no fixed heights, compact, consistent */
+/* Card shell – equal height on desktop via existing grid system */
 .dashboard-card {
-  height: auto;
+  height: 100%;
   border-radius: 16px !important;
   overflow: hidden;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
 }
 
-/* PrimeNG inner card – correct selector, white background */
+/* PrimeNG inner card – stretch to fill shell */
 :host ::ng-deep .dashboard-card .p-card {
   background: #ffffff !important;
   border: 1px solid var(--ct-gray-200) !important;
   border-radius: 16px !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07) !important;
   overflow: hidden;
-  height: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   transform: none !important;
 }
 
@@ -41,16 +45,21 @@
 :host ::ng-deep .dashboard-card .p-card-content {
   padding: 0 !important;
   margin: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
 }
 
-/* Inner wrappers – normal flow, compact padding */
+/* Inner wrappers – flex column, button pushed to bottom */
 .member-card__inner {
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: 24px 20px;
   box-sizing: border-box;
-  height: auto;
+  height: 100%;
+  flex: 1 1 auto;
   min-height: 218px;
 }
 
@@ -60,7 +69,9 @@
   gap: 14px;
   padding: 18px 20px;
   box-sizing: border-box;
-  height: auto;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* =========================================================
@@ -366,7 +377,7 @@
 
 .service-button {
   width: 100%;
-  margin-top: 2px;
+  margin-top: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -404,6 +415,21 @@
 @media (max-width: 860px) {
   .dashboard {
     grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .dashboard-card {
+    height: auto;
+  }
+  :host ::ng-deep .dashboard-card .p-card {
+    height: auto;
+  }
+  :host ::ng-deep .dashboard-card .p-card-body,
+  :host ::ng-deep .dashboard-card .p-card-content {
+    height: auto !important;
+  }
+  .service-card__inner,
+  .member-card__inner {
+    height: auto;
   }
 }
 
@@ -434,5 +460,96 @@
 
   .balance-value {
     font-size: 1.5rem;
+  }
+}
+
+/* Reschedule dialog — preserves portal design tokens (reuses --ct-* from styles.scss) */
+:host ::ng-deep .reschedule-dialog.p-dialog {
+  border-radius: var(--ct-radius-lg) !important;
+  overflow: hidden;
+  box-shadow: var(--ct-shadow-xl) !important;
+  border: 1px solid var(--ct-gray-200) !important;
+}
+:host ::ng-deep .reschedule-dialog .p-dialog-header {
+  background: #fff !important;
+  border-bottom: 1px solid var(--ct-gray-200) !important;
+  padding: 1rem 1.25rem !important;
+  font-family: var(--ct-font-family) !important;
+  color: var(--ct-gray-900) !important;
+  font-weight: 700 !important;
+}
+:host ::ng-deep .reschedule-dialog .p-dialog-content {
+  background: #fff !important;
+  padding: 1.25rem !important;
+  font-family: var(--ct-font-family) !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+:host ::ng-deep .reschedule-dialog .p-dialog-footer {
+  background: var(--ct-gray-50) !important;
+  border-top: 1px solid var(--ct-gray-200) !important;
+  padding: 0.75rem 1.25rem !important;
+}
+
+/* Reschedule layout — balanced side-by-side on desktop, stacked on mobile */
+.reschedule-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.reschedule-calendar-col,
+.reschedule-slots-col {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.reschedule-calendar-col .calendar-panel {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Consistent section spacing — booking details, headings, slot groups, footer */
+:host ::ng-deep .reschedule-dialog .p-dialog-content > .mb-3:first-child {
+  margin-bottom: 16px !important;
+}
+.reschedule-slots-col h4 {
+  margin-bottom: 8px !important;
+  line-height: 1.2;
+}
+.reschedule-slots-col .mb-3 {
+  margin-bottom: 12px !important;
+}
+
+@media (max-width: 768px) {
+  .reschedule-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  :host ::ng-deep .reschedule-dialog.p-dialog {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    margin: 0 !important;
+  }
+  :host ::ng-deep .reschedule-dialog .p-dialog-content {
+    padding: 1rem !important;
+  }
+  :host ::ng-deep .reschedule-dialog .p-dialog-footer {
+    padding: 0.75rem 1rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  :host ::ng-deep .reschedule-dialog .p-dialog-content {
+    padding: 0.875rem !important;
+  }
+  .reschedule-layout {
+    gap: 12px;
   }
 }

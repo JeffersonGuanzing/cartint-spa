@@ -9,12 +9,19 @@
     </div>
 
     <div class="rail-icons">
-      <ng-container *ngFor="let item of menuItems">
-        <div class="rail-icon-wrapper" [class.active]="isItemActive(item)" (click)="onRailIconClick(item)">
-          <i [class]="item.icon"></i>
-          <span class="rail-badge" *ngIf="item.badge"></span>
-        </div>
+      <ng-container *ngIf="!isRoleLoading; else railSkeleton">
+        <ng-container *ngFor="let item of filteredMenuItems">
+          <div class="rail-icon-wrapper" [class.active]="isItemActive(item)" (click)="onRailIconClick(item)">
+            <i [class]="item.icon"></i>
+            <span class="rail-badge" *ngIf="item.badge"></span>
+          </div>
+        </ng-container>
       </ng-container>
+      <ng-template #railSkeleton>
+        <div class="rail-icon-wrapper" style="opacity:0.3;">
+          <i class="pi pi-spin pi-spinner"></i>
+        </div>
+      </ng-template>
     </div>
 
     <div class="sidebar-footer-rail">
@@ -33,11 +40,19 @@
 
     <div class="sidebar-content">
       <nav class="custom-nav">
-        <ul class="root-menu">
-          <ng-container *ngFor="let item of menuItems">
+        <ul class="root-menu" *ngIf="!isRoleLoading; else menuSkeleton">
+          <ng-container *ngFor="let item of filteredMenuItems">
             <ng-container *ngTemplateOutlet="menuTemplate; context: { $implicit: item, level: 0 }"></ng-container>
           </ng-container>
+          <li *ngIf="filteredMenuItems.length === 0" class="menu-item" style="opacity:0.6; padding:0.875rem 1rem; font-size:0.875rem; color:var(--ct-gray-400);">
+            No navigation available
+          </li>
         </ul>
+        <ng-template #menuSkeleton>
+          <ul class="root-menu">
+            <li class="menu-item" *ngFor="let _ of [1,2,3]" style="height:42px; background:rgba(255,255,255,0.04); border-radius:12px; margin-bottom:0.5rem;"></li>
+          </ul>
+        </ng-template>
       </nav>
     </div>
 
@@ -45,7 +60,13 @@
       <div class="user-info">
         <div class="user-details">
           <span class="user-name">{{ userName }}</span>
-          <span class="user-role"> Super Admin</span>
+          <span class="user-role" *ngIf="!isRoleLoading; else roleSkeleton">
+            <ng-container *ngIf="displayRole; else noRole">{{ displayRole }}</ng-container>
+            <ng-template #noRole><span style="opacity:0.6; font-style:italic;">—</span></ng-template>
+          </span>
+          <ng-template #roleSkeleton>
+            <span class="user-role" style="opacity:0.5;"><i class="pi pi-spin pi-spinner" style="font-size:0.7rem;"></i> Loading…</span>
+          </ng-template>
           <!-- After -->
           <button class="logout-btn" (click)="logout()">
             <i class="pi pi-sign-out"></i>
@@ -96,10 +117,16 @@
   </div>
 
   <nav class="custom-nav mobile-nav">
-    <ul class="root-menu">
-      <ng-container *ngFor="let item of menuItems">
+    <ul class="root-menu" *ngIf="!isRoleLoading; else mobileSkeleton">
+      <ng-container *ngFor="let item of filteredMenuItems">
         <ng-container *ngTemplateOutlet="menuTemplate; context: { $implicit: item, level: 0 }"></ng-container>
       </ng-container>
+      <li *ngIf="filteredMenuItems.length === 0" class="menu-item" style="opacity:0.6; padding:0.875rem 1rem; font-size:0.875rem; color:var(--ct-gray-400);">No navigation available</li>
     </ul>
+    <ng-template #mobileSkeleton>
+      <ul class="root-menu">
+        <li class="menu-item" *ngFor="let _ of [1,2,3]" style="height:42px; background:rgba(255,255,255,0.04); border-radius:12px; margin-bottom:0.5rem;"></li>
+      </ul>
+    </ng-template>
   </nav>
 </p-sidebar>
