@@ -1,3 +1,4 @@
+<p-toast></p-toast>
 <app-page-header
   title="Customer Dashboard"
   subtitle="Overview of your car tint business performance"
@@ -5,47 +6,84 @@
 ></app-page-header>
 
 <div class="dashboard">
-  <p-card class="dashboard-card member-card">
-    <div class="member-card__inner">
-      <div class="card-top-row">
-        <div class="member-identity">
-          <span class="membership-badge"><i class="pi pi-crown"></i> PRO MEMBER</span>
-          <h2 class="member-name">Alex Silverstone</h2>
-          <p class="member-meta">
-            <span>Since November 2023</span>
-            <span class="meta-dot" aria-hidden="true"></span>
-            <span class="member-tier">Elite Tier</span>
-          </p>
-        </div>
-
-        <div class="balance-box" aria-label="Your Balance 85 percent">
-          <span class="balance-label">Your Balance</span>
-          <span class="balance-value">85<span class="balance-unit">%</span></span>
-        </div>
+  <p-card class="dashboard-card vehicle-card">
+    <div class="service-card__inner">
+      <div class="service-header">
+        <span class="service-label"><span class="service-label-dot" aria-hidden="true" style="background: #6366f1;"></span> My Vehicles</span>
+        <!-- Loading -->
+        <ng-container *ngIf="vehiclesLoading">
+          <h3 class="service-title" style="color: var(--ct-gray-400);"><i class="pi pi-spin pi-spinner"></i> Loading vehicles…</h3>
+        </ng-container>
+        <!-- Loaded with vehicles -->
+        <ng-container *ngIf="!vehiclesLoading && !vehiclesError && vehicleCount > 0">
+          <h3 class="service-title">{{ vehicleCount }} {{ vehicleCount === 1 ? 'Vehicle' : 'Vehicles' }} Registered</h3>
+          <span class="service-date-badge"><i class="pi pi-car"></i> {{ vehicleCount }} in garage</span>
+        </ng-container>
+        <!-- Empty -->
+        <ng-container *ngIf="!vehiclesLoading && !vehiclesError && vehicleCount === 0">
+          <h3 class="service-title" style="color: var(--ct-gray-700);">No Vehicles Yet</h3>
+          <span class="service-date-badge" style="background: var(--ct-gray-50); border-color: var(--ct-gray-200); color: var(--ct-gray-600);"><i class="pi pi-info-circle"></i> Add a vehicle to book faster</span>
+        </ng-container>
+        <!-- Error -->
+        <ng-container *ngIf="!vehiclesLoading && vehiclesError">
+          <h3 class="service-title" style="color: var(--ct-danger);">Vehicles unavailable</h3>
+          <span class="service-date-badge" style="background: #fef2f2; border-color: #fecaca; color: #991b1b;"><i class="pi pi-exclamation-triangle"></i> {{ vehiclesError }}</span>
+        </ng-container>
       </div>
 
-      <div class="progress-block">
-        <div class="progress-labels">
-          <span class="progress-title">Loyalty Progress</span>
-          <span class="progress-points"><strong>2,450</strong> <span>/ 3,000 PTS</span></span>
+      <!-- Content: preview or empty or error -->
+      <ng-container *ngIf="!vehiclesLoading">
+        <!-- Preview most recent vehicle -->
+        <div *ngIf="!vehiclesError && latestVehicle" class="service-copy" style="align-items: center;">
+          <i class="pi pi-car service-copy-icon" aria-hidden="true" style="color: var(--ct-primary);"></i>
+          <div style="min-width:0; flex:1;">
+            <p class="m-0 font-bold" style="color: var(--ct-gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--ct-font-family);">{{ latestVehicleLabel }}<span *ngIf="latestVehicle.year" class="font-normal" style="color: var(--ct-gray-500);"> • {{ latestVehicle.year }}</span></p>
+            <p class="m-0 text-sm" style="color: var(--ct-gray-600); font-family: var(--ct-font-family); display:flex; align-items:center; gap:6px; margin-top:2px !important;">
+              <span style="background:#fff; border:1px solid var(--ct-gray-200); border-radius:6px; padding:2px 6px; font-weight:700; letter-spacing:0.04em; font-size:0.72rem; color: var(--ct-gray-800);">{{ latestVehicle.license_plate }}</span>
+              <span *ngIf="latestVehicle.vehicle_type?.type_name" style="color: var(--ct-gray-500);">• {{ latestVehicle.vehicle_type.type_name }}</span>
+            </p>
+          </div>
         </div>
 
-        <div
-          class="progress-track"
-          role="progressbar"
-          aria-valuenow="82"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-label="Loyalty progress 82 percent"
-        >
-          <div class="progress-fill" style="width: 82%"></div>
+        <!-- Empty state -->
+        <div *ngIf="!vehiclesError && vehicleCount === 0" class="service-copy" style="flex-direction:column; align-items:center; text-align:center; gap:8px; padding:16px 12px;">
+          <div class="service-copy-icon" style="width:48px; height:48px; font-size:1.25rem; background: var(--ct-primary-50); border-color: var(--ct-primary-100); color: var(--ct-primary);"><i class="pi pi-car"></i></div>
+          <p style="color: var(--ct-gray-600); max-width: 28ch;">No vehicles yet. Add your first vehicle to book services faster and auto-fill details.</p>
         </div>
 
-        <p class="progress-caption">
-          <i class="pi pi-sparkles"></i>
-          550 points until your next Ceramic Coating Refresh.
-        </p>
-      </div>
+        <!-- Error retry -->
+        <div *ngIf="vehiclesError" class="flex align-items-center justify-content-between gap-2 p-2 border-round" style="background:#fef2f2; border:1px solid #fecaca;">
+          <span class="text-sm" style="color:#991b1b; font-family: var(--ct-font-family);">{{ vehiclesError }}</span>
+          <button pButton label="Retry" icon="pi pi-refresh" class="p-button-sm p-button-danger p-button-outlined" (click)="retryVehicles()"></button>
+        </div>
+      </ng-container>
+
+      <!-- Actions -->
+      <a
+        *ngIf="!vehiclesLoading && !vehiclesError && vehicleCount > 0"
+        routerLink="/customer/saved-vehicles"
+        class="service-button"
+        style="text-decoration:none;"
+      >
+        <i class="pi pi-eye"></i> View Vehicles
+      </a>
+      <a
+        *ngIf="!vehiclesLoading && !vehiclesError && vehicleCount === 0"
+        routerLink="/customer/saved-vehicles"
+        class="service-button"
+        style="text-decoration:none;"
+      >
+        <i class="pi pi-plus"></i> Add Vehicle
+      </a>
+      <button
+        *ngIf="vehiclesLoading"
+        type="button"
+        class="service-button"
+        disabled
+        aria-disabled="true"
+      >
+        <i class="pi pi-spin pi-spinner"></i> Loading…
+      </button>
     </div>
   </p-card>
 
@@ -53,19 +91,51 @@
     <div class="service-card__inner">
       <div class="service-header">
         <span class="service-label"><span class="service-label-dot" aria-hidden="true"></span> Next Service</span>
-        <h3 class="service-title">Windshield Nano-Ceramic</h3>
-        <span class="service-date-badge"><i class="pi pi-calendar"></i> October 24, 2024</span>
+
+        <!-- Loading -->
+        <ng-container *ngIf="nextBookingLoading">
+          <h3 class="service-title" style="color: #94a3b8;"><i class="pi pi-spin pi-spinner"></i> Loading...</h3>
+        </ng-container>
+
+        <!-- Has upcoming booking -->
+        <ng-container *ngIf="!nextBookingLoading && nextBooking">
+          <h3 class="service-title">Upcoming Booking</h3>
+          <span class="service-date-badge"><i class="pi pi-calendar"></i> {{ nextServiceDateLabel }}<span *ngIf="nextServiceTimeLabel"> • {{ nextServiceTimeLabel }}</span></span>
+          <span class="mt-2 inline-flex align-items-center gap-2 text-sm text-600" *ngIf="nextBooking.service_location"><i class="pi pi-map-marker"></i> {{ nextBooking.service_location }}</span>
+        </ng-container>
+
+        <!-- No eligible booking -->
+        <ng-container *ngIf="!nextBookingLoading && !nextBooking">
+          <h3 class="service-title" style="color: #64748b;">No Upcoming Service</h3>
+          <span class="service-date-badge" style="background: #fef2f2; border-color: #fecaca; color: #991b1b;"><i class="pi pi-info-circle"></i> {{ rescheduleDisabledReason }}</span>
+        </ng-container>
       </div>
 
-      <div class="service-copy">
+      <div class="service-copy" *ngIf="nextBooking">
         <i class="pi pi-car service-copy-icon" aria-hidden="true"></i>
-        <p>Maintaining that high-definition clarity on your Tesla Model 3.</p>
+        <p>
+          <span *ngIf="nextBooking.status" class="font-semibold">{{ nextBooking.status }}</span>
+          <span *ngIf="nextBooking.total_amount"> • {{ nextBooking.total_amount | currency:'PHP':'symbol':'1.2-2' }}</span>
+          <span class="block text-500 text-sm mt-1">Current: {{ nextBooking.service_date }} at {{ nextServiceTimeLabel }}</span>
+        </p>
+      </div>
+      <div class="service-copy" *ngIf="!nextBooking && !nextBookingLoading">
+        <i class="pi pi-inbox service-copy-icon" aria-hidden="true"></i>
+        <p>{{ rescheduleDisabledReason }}</p>
       </div>
 
-      <button type="button" class="service-button">
+      <button
+        type="button"
+        class="service-button"
+        (click)="openReschedule()"
+        [disabled]="!nextBooking || !!rescheduleDisabledReason"
+        [attr.aria-disabled]="!nextBooking || !!rescheduleDisabledReason"
+        [title]="rescheduleDisabledReason || 'Reschedule your next booking'"
+      >
         <i class="pi pi-calendar-plus"></i>
         Reschedule
       </button>
+      <small *ngIf="rescheduleDisabledReason && !nextBooking" class="text-xs text-500 text-center block mt-1">{{ rescheduleDisabledReason }}</small>
     </div>
   </p-card>
 </div>
@@ -76,17 +146,153 @@
       <div class="flex justify-content-between align-items-center mb-4">
         <h3 class="m-0 text-xl font-bold">My Bookings</h3>
         <a
-          routerLink="/admin/bookings"
+          routerLink="/customer/booking-history"
           class="text-sm font-semibold text-primary hover:underline"
           >View All</a
         >
       </div>
+
+      <!-- Error state -->
+      <div *ngIf="error && !loading" class="p-3 mb-3 border-round bg-red-50 border-1 border-red-200 flex align-items-center justify-content-between gap-3">
+        <span class="text-sm text-red-700"><i class="pi pi-exclamation-triangle mr-2"></i>{{ error }}</span>
+        <button pButton label="Retry" icon="pi pi-refresh" class="p-button-sm p-button-danger p-button-outlined" (click)="retry()"></button>
+      </div>
+
+      <!-- Loading state -->
+      <div *ngIf="loading" class="flex align-items-center justify-content-center p-5 gap-2 text-600">
+        <i class="pi pi-spin pi-spinner text-xl"></i>
+        <span>Loading your bookings...</span>
+      </div>
+
+      <!-- Data table (handles empty via emptyMessage) -->
       <app-data-table
+        *ngIf="!loading && !error"
         [data]="recentBookings"
         [columns]="columns"
         [paginator]="false"
         [rows]="5"
+        [loading]="loading"
+        emptyMessage="No bookings yet. Your recent bookings will appear here."
       ></app-data-table>
     </div>
   </div>
 </div>
+
+<!-- Reschedule Dialog — preserves portal tokens: --ct-primary (#6366f1), Inter, --ct-radius-md, --ct-shadow-sm -->
+<p-dialog
+  header="Reschedule Booking"
+  [(visible)]="showRescheduleDialog"
+  [modal]="true"
+  [closable]="!rescheduleLoading()"
+  [style]="{ width: '720px', maxWidth: '95vw' }"
+  [contentStyle]="{ padding: '0' }"
+  styleClass="reschedule-dialog"
+  (onHide)="closeReschedule()"
+>
+  <ng-container *ngIf="nextBooking">
+    <!-- Current booking details — reuses .service-copy tokens (var(--ct-gray-50), var(--ct-gray-200), 12px radius) -->
+    <div class="mb-3 p-3 border-1 border-round" style="background: var(--ct-gray-50); border-color: var(--ct-gray-200); border-radius: var(--ct-radius-md);">
+      <div class="text-sm font-semibold mb-1" style="color: var(--ct-gray-600); font-family: var(--ct-font-family); letter-spacing: 0.02em;">Current booking</div>
+      <div class="flex flex-wrap gap-3 text-sm" style="font-family: var(--ct-font-family); color: var(--ct-gray-700);">
+        <span><i class="pi pi-calendar mr-1" style="color: var(--ct-gray-500);"></i> {{ nextBooking.service_date }} • {{ nextServiceTimeLabel }}</span>
+        <span><i class="pi pi-map-marker mr-1" style="color: var(--ct-gray-500);"></i> {{ nextBooking.service_location || '—' }}</span>
+        <span><i class="pi pi-tag mr-1" style="color: var(--ct-gray-500);"></i> {{ nextBooking.status }}</span>
+      </div>
+    </div>
+
+    <div class="reschedule-layout">
+      <!-- Calendar — reuses booking flow grid, disabled past, token colors -->
+      <div class="reschedule-calendar-col">
+        <div class="calendar-panel" style="border: 1px solid var(--ct-gray-200); border-radius: var(--ct-radius-md); padding: 12px; background: #fff; box-shadow: var(--ct-shadow-sm);">
+          <div class="flex justify-content-between align-items-center mb-2">
+            <h4 class="m-0 text-base font-bold" style="font-family: var(--ct-font-family); color: var(--ct-gray-900);">{{ calendarTitle }}</h4>
+            <div class="flex gap-1">
+              <button pButton icon="pi pi-angle-left" class="p-button-rounded p-button-text p-button-sm" (click)="prevMonth()" aria-label="Previous month"></button>
+              <button pButton icon="pi pi-angle-right" class="p-button-rounded p-button-text p-button-sm" (click)="nextMonth()" aria-label="Next month"></button>
+            </div>
+          </div>
+          <div class="calendar-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;">
+            <div *ngFor="let w of calendarWeekdays" class="text-xs font-bold py-1" style="color: var(--ct-gray-500); font-family: var(--ct-font-family);">{{ w }}</div>
+            <div
+              *ngFor="let day of calendarDays"
+              (click)="selectDay(day)"
+              [style.background]="isDaySelected(day.date) ? 'var(--ct-primary)' : day.isPast ? 'var(--ct-gray-100)' : '#fff'"
+              [style.color]="isDaySelected(day.date) ? '#fff' : day.isPast || !day.currentMonth ? 'var(--ct-gray-400)' : 'var(--ct-gray-800)'"
+              [style.cursor]="(!day.isPast && day.currentMonth) ? 'pointer' : 'default'"
+              [style.fontWeight]="isDaySelected(day.date) ? '700' : '500'"
+              class="py-2 border-round text-sm"
+              style="min-height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--ct-radius-sm); font-family: var(--ct-font-family);"
+            >
+              {{ day.day }}
+            </div>
+          </div>
+          <small class="mt-2 block" style="color: var(--ct-gray-500); font-size: 0.75rem; font-family: var(--ct-font-family);">Past dates are disabled. Choose a future date.</small>
+        </div>
+      </div>
+
+      <!-- Time slots — backend-driven availability (hard unavailable + booked) -->
+      <div class="reschedule-slots-col">
+        <h4 class="m-0 mb-2 text-base font-bold" style="font-family: var(--ct-font-family); color: var(--ct-gray-900);">Available Slots</h4>
+        <div *ngIf="!rescheduleDate" class="p-3 border-1 border-round text-sm" style="background: #fefce8; border-color: var(--ct-gray-200); color: var(--ct-gray-700); border-radius: var(--ct-radius-md); font-family: var(--ct-font-family);">Select a date to see available times.</div>
+        <ng-container *ngIf="rescheduleDate">
+          <div class="mb-3">
+            <div class="text-xs font-bold mb-2" style="color: var(--ct-gray-500); font-family: var(--ct-font-family); letter-spacing: 0.05em;"><i class="pi pi-sun mr-1"></i> MORNING</div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                *ngFor="let slot of morningSlots"
+                pButton
+                [label]="slot.time"
+                [disabled]="!isSlotAvailable(slot)"
+                [class.p-button-primary]="rescheduleTime===slot.time"
+                [class.p-button-outlined]="rescheduleTime!==slot.time"
+                class="p-button-sm"
+                style="font-family: var(--ct-font-family); border-radius: var(--ct-radius-sm);"
+                (click)="selectTime(slot)"
+              ></button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="text-xs font-bold mb-2" style="color: var(--ct-gray-500); font-family: var(--ct-font-family); letter-spacing: 0.05em;"><i class="pi pi-moon mr-1"></i> AFTERNOON</div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                *ngFor="let slot of afternoonSlots"
+                pButton
+                [label]="slot.time"
+                [disabled]="!isSlotAvailable(slot)"
+                [class.p-button-primary]="rescheduleTime===slot.time"
+                [class.p-button-outlined]="rescheduleTime!==slot.time"
+                class="p-button-sm"
+                style="font-family: var(--ct-font-family); border-radius: var(--ct-radius-sm);"
+                (click)="selectTime(slot)"
+              ></button>
+            </div>
+          </div>
+          <div *ngIf="!hasAvailableSlotsForDate" class="p-2 border-round text-xs text-center" style="background: var(--ct-gray-50); border: 1px solid var(--ct-gray-200); color: var(--ct-gray-600); font-family: var(--ct-font-family);">No available slots for this date — please choose another date.</div>
+          <small *ngIf="isSelectedSlotUnavailable" class="block mt-1" style="color: var(--ct-danger); font-size: 0.75rem; font-family: var(--ct-font-family);">This slot is unavailable or already booked.</small>
+        </ng-container>
+      </div>
+    </div>
+
+    <div *ngIf="rescheduleError" class="mt-3 p-3 border-1 border-round flex align-items-center gap-2 text-sm" style="background: #fef2f2; border-color: #fecaca; color: #991b1b; border-radius: var(--ct-radius-md); font-family: var(--ct-font-family);">
+      <i class="pi pi-exclamation-triangle"></i> {{ rescheduleError }}
+    </div>
+    <div *ngIf="rescheduleSuccess" class="mt-3 p-3 border-1 border-round flex align-items-center gap-2 text-sm" style="background: #f0fdf4; border-color: #bbf7d0; color: #166534; border-radius: var(--ct-radius-md); font-family: var(--ct-font-family);">
+      <i class="pi pi-check-circle"></i> {{ rescheduleSuccess }}
+    </div>
+  </ng-container>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2" style="font-family: var(--ct-font-family);">
+      <button pButton label="Cancel" class="p-button-text" style="font-family: var(--ct-font-family); color: var(--ct-gray-600);" (click)="closeReschedule()" [disabled]="rescheduleLoading()"></button>
+      <button
+        pButton
+        label="Save new date & time"
+        icon="pi pi-check"
+        (click)="saveReschedule()"
+        [loading]="rescheduleLoading()"
+        [disabled]="rescheduleLoading() || !rescheduleDate || !rescheduleTime"
+        style="background: var(--ct-primary); border-color: var(--ct-primary); font-family: var(--ct-font-family); border-radius: var(--ct-radius-sm); font-weight: 600;"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

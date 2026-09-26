@@ -126,6 +126,7 @@ export class CustomerBookingComponent implements OnInit {
     this.vehicleModel = pending.vehicleModel ?? '';
     this.vehicleYear = pending.vehicleYear ?? null;
     this.bookingNotes = pending.bookingNotes ?? '';
+    this.serviceLocation = (pending as any).serviceLocation ?? (pending as any).service_location ?? '';
     if (pending.selectedDate) {
       // Reconstruct Date from YYYY-MM-DD
       const [y, m, d] = pending.selectedDate.split('-').map(Number);
@@ -163,6 +164,8 @@ export class CustomerBookingComponent implements OnInit {
       vehicleModel: this.vehicleModel,
       vehicleYear: this.vehicleYear,
       bookingNotes: this.bookingNotes,
+      serviceLocation: this.serviceLocation,
+      service_location: this.serviceLocation,
       selectedDate: dateStr,
       selectedTimeSlot: this.selectedTimeSlot(),
       totalAmount: this.estimatedTotal,
@@ -189,6 +192,7 @@ export class CustomerBookingComponent implements OnInit {
   vehicleModel = '';
   vehicleYear: number | null = null;
   bookingNotes = '';
+  serviceLocation = '';
   services: Services[] = [];
   vehicleTypes1: Vehicle_Types[] = [];
 
@@ -546,6 +550,10 @@ export class CustomerBookingComponent implements OnInit {
     return true;
   }
 
+  onServiceLocationChange(): void {
+    this.persistPendingState();
+  }
+
   async confirmBooking(): Promise<void> {
     if (this.isSubmitting()) return;
 
@@ -554,10 +562,16 @@ export class CustomerBookingComponent implements OnInit {
       ? `${selDate.getFullYear()}-${String(selDate.getMonth() + 1).padStart(2, '0')}-${String(selDate.getDate()).padStart(2, '0')}`
       : null;
     const timeSlot = this.selectedTimeSlot();
+    const serviceLocationTrimmed = this.serviceLocation?.trim() ?? '';
 
-    // Validate service, vehicle, price, date, time slot before submission
+    // Validate service, vehicle, price, date, time slot, service_location before submission
     if (!this.selectedServiceIndex() || !this.selectedVehicleTypeIndex() || !selDate || !timeSlot) {
       this.messageService.add({ severity: 'warn', summary: 'Incomplete booking', detail: 'Please complete all booking steps.' });
+      return;
+    }
+
+    if (!serviceLocationTrimmed) {
+      this.messageService.add({ severity: 'warn', summary: 'Service location required', detail: 'Please enter the service location / address.' });
       return;
     }
 
@@ -593,6 +607,7 @@ export class CustomerBookingComponent implements OnInit {
       notes: notesStr,
       longitude: 0,
       latitude: 0,
+      service_location: serviceLocationTrimmed,
       service_date: serviceDateStr,
       service_time: this.parseTimeSlotTo24h(timeSlot),
       total_amount: this.estimatedTotal,

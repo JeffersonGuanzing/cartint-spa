@@ -12,8 +12,9 @@ export class CrudModalService {
     return this.dialogService.open(CrudModalComponent, {
       header: config.title,
       width: config.width ?? '600px',
-      contentStyle: { overflow: 'visible' },
+      contentStyle: { overflow: 'auto' },
       data: config,
+      modal: true,
     });
   }
 }

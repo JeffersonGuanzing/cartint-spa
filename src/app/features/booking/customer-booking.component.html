@@ -14,10 +14,32 @@
   </header>
 
   <!-- Pending restore banner -->
-  <div *ngIf="pendingRestoreBanner" class="pending-banner" style="background: var(--ct-accent-light, #22d3ee); color: #0f172a; text-align:center; padding: 0.75rem; font-weight:600;">
-    Your previous booking selections have been restored. Please confirm again to complete your booking.
+  <div
+    *ngIf="pendingRestoreBanner"
+    class="pending-banner"
+    style="
+      background: var(--ct-accent-light, #22d3ee);
+      color: #0f172a;
+      text-align: center;
+      padding: 0.75rem;
+      font-weight: 600;
+    "
+  >
+    Your previous booking selections have been restored. Please confirm again to
+    complete your booking.
   </div>
-  <div *ngIf="slotErrorMessage" class="slot-error-banner" style="background: #fef2f2; color: #991b1b; text-align:center; padding: 0.75rem; border: 1px solid #fecaca; margin: 1rem;">
+  <div
+    *ngIf="slotErrorMessage"
+    class="slot-error-banner"
+    style="
+      background: #fef2f2;
+      color: #991b1b;
+      text-align: center;
+      padding: 0.75rem;
+      border: 1px solid #fecaca;
+      margin: 1rem;
+    "
+  >
     {{ slotErrorMessage }}
   </div>
 
@@ -284,6 +306,30 @@
                 ></p-dropdown>
               </div>
             </div> -->
+
+            <!-- Service Location - maps to BookingDtoInput.service_location -->
+            <div class="form-group" style="margin-top: 1.25rem">
+              <label for="service_location" class="font-bold"
+                >Service Location / Address
+                <span style="color: #ef4444">*</span></label
+              >
+              <input
+                pInputText
+                id="service_location"
+                type="text"
+                [(ngModel)]="serviceLocation"
+                (ngModelChange)="onServiceLocationChange()"
+                placeholder="Enter address or location details"
+                class="ct-input"
+                style="width: 100%"
+              />
+              <small
+                *ngIf="!serviceLocation.trim()"
+                class="p-error block"
+                style="color: #ef4444; margin-top: 0.35rem"
+                >Service location is required.</small
+              >
+            </div>
           </div>
 
           <div class="info-col">
@@ -328,6 +374,37 @@
             <span class="step-label">{{ s.label }}</span>
             <div *ngIf="i < steps.length - 1" class="step-line"></div>
           </div>
+        </div>
+
+        <!-- Service Location editable here as well so user does not need to go back to Step 2 -->
+        <div
+          class="form-group ct-glass"
+          style="
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: var(--ct-radius-lg);
+          "
+        >
+          <label for="service_location_step3" class="font-bold"
+            >Service Location / Address
+            <span style="color: #ef4444">*</span></label
+          >
+          <input
+            pInputText
+            id="service_location_step3"
+            type="text"
+            [(ngModel)]="serviceLocation"
+            (ngModelChange)="onServiceLocationChange()"
+            placeholder="Enter address or location details"
+            class="ct-input"
+            style="width: 100%; margin-top: 0.5rem"
+          />
+          <small
+            *ngIf="!serviceLocation.trim()"
+            class="p-error block"
+            style="color: #ef4444; margin-top: 0.35rem"
+            >Service location is required to confirm booking.</small
+          >
         </div>
 
         <div class="schedule-layout">
@@ -405,7 +482,6 @@
                   ></button>
                 </div>
               </div>
-
             </ng-container>
 
             <ng-template #noDate>
@@ -433,6 +509,13 @@
               <div class="val">
                 <i class="pi pi-car"></i>
                 <span>{{ selectedVehicleLabel }}</span>
+              </div>
+            </div>
+            <div class="summary-item">
+              <span class="label">SERVICE LOCATION</span>
+              <div class="val">
+                <i class="pi pi-map-marker"></i>
+                <span>{{ serviceLocation.trim() || "—" }}</span>
               </div>
             </div>
             <div class="summary-item">
@@ -494,6 +577,10 @@
               <span class="val">{{ selectedVehicleLabel }}</span>
             </div>
             <div class="detail-row">
+              <span class="label">Service Location</span>
+              <span class="val">{{ serviceLocation.trim() || "—" }}</span>
+            </div>
+            <div class="detail-row">
               <span class="label">Date & Time</span>
               <span class="val">{{ selectedDateTimeLabel }}</span>
             </div>
@@ -530,14 +617,42 @@
   </footer>
 
   <!-- Auth required dialog -->
-  <p-dialog header="Sign in required" [(visible)]="showAuthDialog" [modal]="true" [closable]="true" [style]="{width: '420px'}" (onHide)="closeAuthDialog()">
-    <p style="margin-bottom:1rem;">You need to sign in or create an account to confirm your booking. Your selections will be saved and restored after you log in.</p>
-    <p style="font-size:0.875rem; color: #64748b; margin-bottom:1.25rem;">You will be returned to <strong>/book?resume=true</strong> to confirm again. Your booking is not yet created.</p>
+  <p-dialog
+    header="Sign in required"
+    [(visible)]="showAuthDialog"
+    [modal]="true"
+    [closable]="true"
+    [style]="{ width: '420px' }"
+    (onHide)="closeAuthDialog()"
+  >
+    <p style="margin-bottom: 1rem">
+      You need to sign in or create an account to confirm your booking. Your
+      selections will be saved and restored after you log in.
+    </p>
+    <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 1.25rem">
+      You will be returned to <strong>/book?resume=true</strong> to confirm
+      again. Your booking is not yet created.
+    </p>
     <ng-template pTemplate="footer">
       <div class="flex gap-2 justify-content-end">
-        <button pButton label="Cancel" class="p-button-text" (click)="closeAuthDialog()"></button>
-        <button pButton label="Create Account" class="p-button-secondary" (click)="goToRegister()"></button>
-        <button pButton label="Log in" class="p-button-primary" (click)="goToLogin()"></button>
+        <button
+          pButton
+          label="Cancel"
+          class="p-button-text"
+          (click)="closeAuthDialog()"
+        ></button>
+        <button
+          pButton
+          label="Create Account"
+          class="p-button-secondary"
+          (click)="goToRegister()"
+        ></button>
+        <button
+          pButton
+          label="Log in"
+          class="p-button-primary"
+          (click)="goToLogin()"
+        ></button>
       </div>
     </ng-template>
   </p-dialog>
